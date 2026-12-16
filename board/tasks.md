@@ -34,4 +34,4 @@ Status values: `todo` · `doing` · `submitted` · `pass` · `fail` · `blocked 
 | Milestone | Gate first try? | Loops | Times CJ stepped in | Problems found after pass | Usage note |
 |---|---|---|---|---|---|
 | N1 | yes | 1 | 1 (conda env note) | Guard crashed on force push after history rewrite; fixed by CJ (`c174663`) | 1 loop; builder ~47k + evaluator ~32k subagent tokens, well within share |
-| N2 | yes | 1 | 0 | Stress set: own solver returns a wrong answer (~7 mm) instead of failing under low rotation variety; Tsai/Park fail instead. Not gated; requirement for N5 spec (degeneracy detection). | 1 loop; evaluator harness ~122k + builder ~54k + gate ~42k subagent tokens (~218k, about 2.8× N1) |
+| N2 | yes | 1 | 0 | Stress set (low rotation variety): all three return an answer; Tsai's is obviously wrong (hundreds of mm), ours is plausibly wrong (3–8 mm). Not gated; requirement for N5 spec (degeneracy detection). | 1 loop; evaluator harness ~122k + builder ~54k + gate ~42k subagent tokens (~218k, about 2.8× N1) |
