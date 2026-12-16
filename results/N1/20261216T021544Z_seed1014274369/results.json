@@ -1,0 +1,82 @@
+{
+  "milestone": "N1",
+  "run_id": "20261216T021544Z_seed1014274369",
+  "seed": 1014274369,
+  "solver": "vrc.ik:solve",
+  "reference": "eval.N1.reference_dls:solve",
+  "model": "sim/models/so101/so101.xml",
+  "mujoco_version": "4.1.0",
+  "verdict": "PASS",
+  "checks": {
+    "failures_le_2": {
+      "pass": true,
+      "value": "0 failed of 100"
+    },
+    "median_pos_le_0.1mm": {
+      "pass": true,
+      "value": "0.0000 mm"
+    },
+    "p95_pos_le_0.5mm": {
+      "pass": true,
+      "value": "0.0000 mm"
+    },
+    "joint_limits_zero_violations": {
+      "pass": true,
+      "value": "0 violating attempts"
+    },
+    "median_time_le_10ms": {
+      "pass": true,
+      "value": "0.85 ms"
+    },
+    "crosscheck_vs_reference": {
+      "pass": true,
+      "value": "builder 0.00000 mm vs limit 0.01000 mm (reference median 0.00000 mm, solved 89/100)"
+    },
+    "reproducible": {
+      "pass": true,
+      "value": "max difference 0.00e+00 m across fresh processes"
+    }
+  },
+  "main": {
+    "n_targets": 100,
+    "n_solved": 100,
+    "n_failed": 0,
+    "pos_err_median_m": 2.341029558773623e-16,
+    "pos_err_p95_m": 4.194757523129753e-16,
+    "pos_err_max_m": 4.941739743737033e-16,
+    "axis_err_median_deg": 0.0,
+    "axis_err_p95_deg": 0.0,
+    "violating_attempts_total": 0,
+    "solve_time_median_s": 0.0008485019998261123,
+    "solve_time_p95_s": 0.0008628800498399869,
+    "mean_attempts": 1.0
+  },
+  "stress_reported_not_gated": {
+    "n_targets": 20,
+    "n_solved": 20,
+    "n_failed": 0,
+    "pos_err_median_m": 2.840471473366196e-16,
+    "pos_err_p95_m": 4.396768069022173e-16,
+    "pos_err_max_m": 5.101414441121828e-16,
+    "axis_err_median_deg": 0.0,
+    "axis_err_p95_deg": 0.0,
+    "violating_attempts_total": 0,
+    "solve_time_median_s": 0.0008593574998485565,
+    "solve_time_p95_s": 0.0008795241997404446,
+    "mean_attempts": 1.0
+  },
+  "reference_main": {
+    "n_targets": 100,
+    "n_solved": 89,
+    "n_failed": 11,
+    "pos_err_median_m": 4.899413433507414e-09,
+    "pos_err_p95_m": 1.8900146879606526e-08,
+    "pos_err_max_m": 0.0007112987097439621,
+    "axis_err_median_deg": 4.454375301936226e-05,
+    "axis_err_p95_deg": 0.0006235607220360382,
+    "violating_attempts_total": 0,
+    "solve_time_median_s": 0.008486837500186084,
+    "solve_time_p95_s": 0.008585864550013866,
+    "mean_attempts": 2.1
+  }
+}
