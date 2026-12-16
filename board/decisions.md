@@ -13,3 +13,11 @@
 | 2026-12-16 | Guard fixed to handle force pushes: when the push base no longer exists, `check_ownership.py` checks every commit (`c174663`). The two red guard runs before it were crashes on the missing base, not ownership violations. |
 | 2026-12-16 | Repo made public (https://github.com/chenjin-huang/vision-robot-cell), after the N1 gate PASS, the history rewrite and a green guard run on `3810cfe` |
 | 2026-12-17 | N2 spec approved. Thresholds frozen as written; cross-check 1.5 × reference median kept (own solver must match OpenCV).
+
+## N2 (2026-12-17, CJ)
+- N2 spec approved.
+- Own hand-eye solver; OpenCV only for board detection and per-image pose.
+- Thresholds frozen as written: 2 mm / 0.2° / 3 mm (table-point p95) / ≤ 1 of 20 failures / 5 s.
+- Cross-check kept at 1.5 × the better reference median (Tsai or Park): the own solver must match OpenCV's accuracy.
+- Evaluator's interpretations accepted: every pair of the 15 poses ≥ 30° apart; board within 50° of the camera.
+- Gripper frame = site `gripperframe`; base = robot base body.
