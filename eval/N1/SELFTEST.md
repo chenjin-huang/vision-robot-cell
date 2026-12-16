@@ -1,7 +1,7 @@
 # N1 harness self-test (evaluator, 2026-12-16)
 
 Run in a cloud sandbox: 2 CPU cores, no GPU, Python 3, MuJoCo 4.1.0.
-Timings on Jimmy's workstation will differ; the gate is measured on the evaluation machine.
+Timings on CJ's workstation will differ; the gate is measured on the evaluation machine.
 
 ## 1. Smoke test with the reference solver
 `python eval/N1/evaluate.py --solver eval.N1.reference_dls:solve --mode smoke`
