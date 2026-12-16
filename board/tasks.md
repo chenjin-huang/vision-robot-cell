@@ -14,6 +14,15 @@ Status values: `todo` · `doing` · `submitted` · `pass` · `fail` · `blocked 
 | N1-5 | Draft README section and posts (EN + 繁中) | orchestrator → CJ | pass | — | Reviewed by CJ; README results section + posts (EN, 繁中, LinkedIn, social) in `posts/N1/`, pushed in `7849476` (guard green). Posting to social media is CJ's |
 | N1-6 | GIF for N1 posts: MuJoCo render, SO-101 reaching 5 random targets with `vrc.ik` (5–10 s, < 5 MB, `posts/N1/media/`) | builder-sim | pass | 1 | No gate; reviewed by CJ. Render `5b42730` (amended from `119705c`: markers 15 mm / 7 cm, same seed 7 and camera); 1.51 MB, 9.04 s. Pushed in `a85520e` (guard green) |
 
+## N2 — Hand-eye calibration (simulation)
+
+| ID | Task | Owner | Status | Loop | Notes |
+|---|---|---|---|---|---|
+| N2-0 | Approve `specs/N2.md` (incl. final thresholds) | CJ | blocked (needs CJ) | — | CJ 2026-12-17: thresholds frozen as written (2 mm / 0.2° / 3 mm p95 / ≤ 1 of 20 / 5 s); cross-check stays 1.5 × better reference median (own solver must match OpenCV accuracy); evaluator's interpretations accepted (every pose pair ≥ 30° apart; board within 50° of camera). Frames in spec (`4039da0`). Waiting for CJ's APPROVED commit |
+| N2-1 | Evaluator harness, smoke test, `reference_opencv.py`, `SELFTEST.md` in `eval/N2/` | evaluator | pass | — | `be3d2a3` (not pushed). Oracle passes, 3 broken solvers fail, reference (Tsai/Park, seed 1) passes all 7 checks; see `eval/N2/SELFTEST.md`. Gate wall time 359 s. Evaluator ~122k subagent tokens |
+| N2-2 | Hand-eye calibration, own solver (`src/vrc/handeye.py`) | builder-sim | todo | 0 | Starts only after N2-0 |
+| N2-3 | Full gate run | evaluator | todo | — | Fresh random seed |
+
 ## N3 — Simulated pick and place
 
 | ID | Task | Owner | Status | Loop | Notes |
