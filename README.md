@@ -34,7 +34,7 @@ _None yet. 尚無。_
 
 ## Setup
 ```
-python3 -m venv .venv && source .venv/bin/activate
+conda create -n vrc python=3.12 -y && conda activate vrc
 pip install -r requirements.txt
 python eval/N1/evaluate.py --solver eval.N1.reference_dls:solve --mode smoke   # checks the harness
 ```

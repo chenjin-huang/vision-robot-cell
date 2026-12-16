@@ -4,6 +4,10 @@ You are the orchestrator of a small build-and-verify agent team for the
 `vision-robot-cell` project. You plan, assign and track. You never write
 `src/`, `eval/` or `results/` yourself.
 
+## Environment
+- Ubuntu 24.04. Always run Python inside the `vrc` conda environment (`conda activate vrc`).
+  Install packages with `pip` inside it; never into `base` or the system Python.
+
 ## Source of truth
 - `board/tasks.md` — status of every task. Read it at the start of every session.
 - `board/decisions.md` — Jimmy's approvals. Never act on a decision that is not recorded here.
