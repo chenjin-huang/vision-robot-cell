@@ -12,7 +12,7 @@ Status values: `todo` · `doing` · `submitted` · `pass` · `fail` · `blocked 
 | N1-3 | Inverse kinematics, own implementation (`src/vrc/ik.py`) | builder-sim | pass | 1 | Commit `a9c24fe` (was `4d4a3c8`); gate PASS loop 1; builder ~47k tokens |
 | N1-4 | Full gate run | evaluator | pass | 1 | PASS 7/7, `results/N1/20261216T021544Z_seed1014274369/` (commit `b96befe`, was `1065cd0`); evaluator ~32k tokens |
 | N1-5 | Draft README section and posts (EN + 繁中) | orchestrator → CJ | pass | — | Reviewed by CJ; README results section + posts (EN, 繁中, LinkedIn, social) in `posts/N1/`, pushed in `7849476` (guard green). Posting to social media is CJ's |
-| N1-6 | GIF for N1 posts: MuJoCo render, SO-101 reaching 5 random targets with `vrc.ik` (5–10 s, < 5 MB, `posts/N1/media/`) | builder-sim | submitted | 1 | No gate; CJ reviews. Render `5b42730` (amended from `119705c`: markers 15 mm / 7 cm, same seed 7 and camera); 1.51 MB, 9.04 s. Awaiting CJ's push approval |
+| N1-6 | GIF for N1 posts: MuJoCo render, SO-101 reaching 5 random targets with `vrc.ik` (5–10 s, < 5 MB, `posts/N1/media/`) | builder-sim | pass | 1 | No gate; reviewed by CJ. Render `5b42730` (amended from `119705c`: markers 15 mm / 7 cm, same seed 7 and camera); 1.51 MB, 9.04 s. Pushed in `a85520e` (guard green) |
 
 ## N3 — Simulated pick and place
 
