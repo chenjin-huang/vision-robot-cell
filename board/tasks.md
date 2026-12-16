@@ -18,10 +18,10 @@ Status values: `todo` · `doing` · `submitted` · `pass` · `fail` · `blocked 
 
 | ID | Task | Owner | Status | Loop | Notes |
 |---|---|---|---|---|---|
-| N2-0 | Approve `specs/N2.md` (incl. final thresholds) | CJ | blocked (needs CJ) | — | CJ 2026-12-17: thresholds frozen as written (2 mm / 0.2° / 3 mm p95 / ≤ 1 of 20 / 5 s); cross-check stays 1.5 × better reference median (own solver must match OpenCV accuracy); evaluator's interpretations accepted (every pose pair ≥ 30° apart; board within 50° of camera). Frames in spec (`4039da0`). Waiting for CJ's APPROVED commit |
-| N2-1 | Evaluator harness, smoke test, `reference_opencv.py`, `SELFTEST.md` in `eval/N2/` | evaluator | pass | — | `be3d2a3` (not pushed). Oracle passes, 3 broken solvers fail, reference (Tsai/Park, seed 1) passes all 7 checks; see `eval/N2/SELFTEST.md`. Gate wall time 359 s. Evaluator ~122k subagent tokens |
-| N2-2 | Hand-eye calibration, own solver (`src/vrc/handeye.py`) | builder-sim | todo | 0 | Starts only after N2-0 |
-| N2-3 | Full gate run | evaluator | todo | — | Fresh random seed |
+| N2-0 | Approve `specs/N2.md` (incl. final thresholds) | CJ | pass | — | Approved 2026-12-17 (`62b4309`); decisions recorded in `board/decisions.md` (`b752791`) |
+| N2-1 | Evaluator harness, smoke test, `reference_opencv.py`, `SELFTEST.md` in `eval/N2/` | evaluator | pass | — | `be3d2a3` (pushed). Oracle passes, 3 broken solvers fail, reference (Tsai/Park, seed 1) passes all 7 checks; see `eval/N2/SELFTEST.md`. Gate wall time 359 s. Evaluator ~122k subagent tokens |
+| N2-2 | Hand-eye calibration, own solver (`src/vrc/handeye.py`) | builder-sim | pass | 1 | `aebe732`; gate PASS loop 1; builder ~54k tokens |
+| N2-3 | Full gate run | evaluator | pass | 1 | PASS 7/7, `results/N2/20261216T220613Z_seed2950764998/` (`5b641bf`); evaluator ~42k tokens |
 
 ## N3 — Simulated pick and place
 
@@ -34,3 +34,4 @@ Status values: `todo` · `doing` · `submitted` · `pass` · `fail` · `blocked 
 | Milestone | Gate first try? | Loops | Times CJ stepped in | Problems found after pass | Usage note |
 |---|---|---|---|---|---|
 | N1 | yes | 1 | 1 (conda env note) | Guard crashed on force push after history rewrite; fixed by CJ (`c174663`) | 1 loop; builder ~47k + evaluator ~32k subagent tokens, well within share |
+| N2 | yes | 1 | 0 | Stress set: own solver returns a wrong answer (~7 mm) instead of failing under low rotation variety; Tsai/Park fail instead. Not gated; requirement for N5 spec (degeneracy detection). | 1 loop; evaluator harness ~122k + builder ~54k + gate ~42k subagent tokens (~218k, about 2.8× N1) |
