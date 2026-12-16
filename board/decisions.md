@@ -9,3 +9,5 @@
 | 2026-12-16 | Gates are for examination only; builders do not tune toward gate numbers |
 | 2026-12-16 | N1 gate keeps the failure limit at ≤ 2 of 100 |
 | 2026-12-16 | Approved `specs/N1.md` (frozen) |
+| 2026-12-16 | History rewritten for privacy (personal email removed from all commits; future commits use the GitHub noreply address). All commit IDs changed (maps: `~/projects/vrc-commit-map*.txt`). Final IDs: N1 solver commit `a9c24fe` (was `4d4a3c8`); N1 results commit `b96befe` (was `1065cd0`). `results/N1/20261216T021544Z_seed1014274369/report.md` still names the solver as `4d4a3c8`; that is the same code, now `a9c24fe`, and the results file is left unedited. |
+| 2026-12-16 | Guard fixed to handle force pushes: when the push base no longer exists, `check_ownership.py` checks every commit (`c174663`). The two red guard runs before it were crashes on the missing base, not ownership violations. |
