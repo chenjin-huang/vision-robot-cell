@@ -18,3 +18,5 @@
 | 2026-12-17 | N2 cross-check kept at 1.5 × the better reference median (Tsai or Park): the own solver must match OpenCV's accuracy |
 | 2026-12-17 | N2 evaluator interpretations accepted: every pair of the 15 poses ≥ 30° apart; board within 50° of the camera |
 | 2026-12-17 | N2 frames: gripper = site `gripperframe`; base = robot base body |
+| 2026-12-17 | From N3 on, every spec defines its input formats down to key names, units and shapes (N2 left the board dict's keys unnamed) |
+| 2026-12-17 | N2 stress finding: under low rotation variety all three solvers return an answer (OpenCV only logs a warning); ours is plausibly wrong (3–8 mm). N5 spec must require detection of near-degenerate pose sets: refuse, or warn in a way the caller sees (not only a log) |
