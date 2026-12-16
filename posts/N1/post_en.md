@@ -1,6 +1,4 @@
-<!-- DRAFT for CJ's review. Do not publish.
-     Every number comes from results/N1/20261216T021544Z_seed1014274369/ (results.json, report.md, targets.csv).
-     Solver commit: a9c24fe (report.md names it 4d4a3c8, its ID before the history rewrite; same code). -->
+<!-- Published 2026-12-16. Every number comes from results/N1/20261216T021544Z_seed1014274369/. Solver commit a9c24fe (report.md names it 4d4a3c8, its ID before the history rewrite). -->
 
 # N1: an IK solver for the SO-101 arm solved 100 of 100 targets
 

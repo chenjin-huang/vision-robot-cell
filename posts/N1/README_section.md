@@ -1,5 +1,4 @@
-<!-- Applied to README.md (2026-12-16).
-     Source of every number: results/N1/20261216T021544Z_seed1014274369/ (results.json, report.md, targets.csv). -->
+<!-- Published 2026-12-16. Every number comes from results/N1/20261216T021544Z_seed1014274369/. Solver commit a9c24fe (report.md names it 4d4a3c8, its ID before the history rewrite). -->
 
 <!-- 1) Replace the N1 row in the Status table with: -->
 | N1 | Frames and kinematics (sim) / 座標系與運動學（模擬） | IK accuracy, limits, speed | **PASS** (1 loop) |

@@ -7,7 +7,7 @@ Status values: `todo` · `doing` · `submitted` · `pass` · `fail` · `blocked 
 | ID | Task | Owner | Status | Loop | Notes |
 |---|---|---|---|---|---|
 | N1-0 | Approve `specs/N1.md` | CJ | pass | — | Approved 2026-12-16 (see `board/decisions.md`) |
-| N1-1 | Evaluator harness + smoke test in `eval/N1/` | evaluator | pass | — | Harness self-tested with mink as stand-in solver (see `eval/N1/SELFTEST.md`) |
+| N1-1 | Evaluator harness + smoke test in `eval/N1/` | Claude in CJ's planning chat (evaluator role) | pass | — | Harness written and self-tested during project setup, before any solver code (incl. negative tests with deliberately broken solvers; see `eval/N1/SELFTEST.md`). The repo's evaluator agent ran the gate (N1-4). |
 | N1-2 | Forward kinematics, own implementation (`src/vrc/kinematics.py`) | builder-sim | pass | 1 | Commit `a9c24fe` (was `4d4a3c8` before history rewrite); gate PASS loop 1 |
 | N1-3 | Inverse kinematics, own implementation (`src/vrc/ik.py`) | builder-sim | pass | 1 | Commit `a9c24fe` (was `4d4a3c8`); gate PASS loop 1; builder ~47k tokens |
 | N1-4 | Full gate run | evaluator | pass | 1 | PASS 7/7, `results/N1/20261216T021544Z_seed1014274369/` (commit `b96befe`, was `1065cd0`); evaluator ~32k tokens |

@@ -1,6 +1,4 @@
-<!-- 草稿，待 CJ 審閱，請勿發布。
-     所有數字皆來自 results/N1/20261216T021544Z_seed1014274369/（results.json、report.md、targets.csv）。
-     求解器 commit：a9c24fe（report.md 記載為 4d4a3c8，是改寫歷史前的 ID，程式碼相同）。 -->
+<!-- 發布於 2026-12-16。所有數字皆來自 results/N1/20261216T021544Z_seed1014274369/。求解器 commit 為 a9c24fe（report.md 記載為 4d4a3c8，是改寫歷史前的 ID）。 -->
 
 # N1：SO-101 手臂的逆向運動學求解器，100 個目標全部解出
 
