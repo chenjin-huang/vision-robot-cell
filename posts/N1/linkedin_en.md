@@ -8,6 +8,8 @@ How it was built: I wrote the spec and a pass/fail gate, and designed a small AI
 
 One honest caveat: the position error is essentially zero (2.3e-16 m) because the simulated robot model is exact. That shows the math is right, not that the arm is accurate. The real arm comes in milestone 5, where I expect millimetre-level error, and measuring it is the point.
 
+Watch the wrist on the last two moves: the solver doesn't yet prefer the nearest solution — that's the next fix.
+
 Next: hand-eye calibration.
 
 Code, spec and raw results: https://github.com/chenjin-huang/vision-robot-cell
