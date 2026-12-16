@@ -24,7 +24,8 @@ def git(*args: str) -> str:
 def main() -> int:
     base, head = sys.argv[1], sys.argv[2]
     problems = []
-    for sha in git("rev-list", f"{base}..{head}").split():
+    rng = f"{base}..{head}" if base else head
+    for sha in git("rev-list", rng).split():
         msg = git("log", "-1", "--format=%B", sha)
         agents = [l.split(":", 1)[1].strip() for l in msg.splitlines() if l.lower().startswith("agent:")]
         if not agents:

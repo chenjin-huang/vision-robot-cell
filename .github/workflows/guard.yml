@@ -10,8 +10,8 @@ jobs:
       - name: Check agent folder ownership
         run: |
           BASE=${{ github.event.before }}
-          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
-            BASE=$(git rev-list --max-parents=0 HEAD)
+          if [ -z "$BASE" ] || ! git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            BASE=""   # first push or force push: check every commit
           fi
           python3 scripts/check_ownership.py "$BASE" "${{ github.sha }}"
   smoke:
