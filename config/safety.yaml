@@ -1,0 +1,21 @@
+# Hard limits for any script that drives the REAL arm (used from N5 on).
+# Owner: Jimmy only. Agents must never edit this file.
+# Every real-arm script must load this file and refuse to start without it.
+# PLACEHOLDER VALUES: set slightly inside the simulation model's limits.
+# Jimmy reviews and sets real values during N5 bring-up.
+
+arm: so101
+joint_limits_rad:          # keep inside the model limits; tighten after bring-up
+  shoulder_pan:  [-1.80, 1.80]
+  shoulder_lift: [-1.65, 1.65]
+  elbow_flex:    [-1.60, 1.60]
+  wrist_flex:    [-1.55, 1.55]
+  wrist_roll:    [-2.60, 2.70]
+  gripper:       [-0.17, 1.70]
+max_joint_speed_rad_s: 0.5   # reduced-speed default; raise only after N5 tests
+workspace_box_m:            # end-effector must stay inside (base frame)
+  x: [0.05, 0.40]
+  y: [-0.30, 0.30]
+  z: [0.01, 0.35]
+start_in_reduced_speed: true
+print_plan_before_motion: true

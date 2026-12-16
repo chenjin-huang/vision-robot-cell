@@ -1,0 +1,27 @@
+name: guard
+on: [push, pull_request]
+jobs:
+  ownership:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check agent folder ownership
+        run: |
+          BASE=${{ github.event.before }}
+          if [ -z "$BASE" ] || [ "$BASE" = "0000000000000000000000000000000000000000" ]; then
+            BASE=$(git rev-list --max-parents=0 HEAD)
+          fi
+          python3 scripts/check_ownership.py "$BASE" "${{ github.sha }}"
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: N1 smoke test (only once src/vrc/ik.py exists)
+        run: |
+          if [ -f src/vrc/ik.py ]; then python eval/N1/evaluate.py --solver vrc.ik:solve --mode smoke; else echo "no solver yet"; fi
