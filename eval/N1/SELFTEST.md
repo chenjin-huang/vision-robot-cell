@@ -1,4 +1,4 @@
-# N1 harness self-test (evaluator, 2026-12-16)
+# N1 harness self-test (prepared during project setup in the evaluator role, 2026-12-16)
 
 Run in a cloud sandbox: 2 CPU cores, no GPU, Python 3, MuJoCo 4.1.0.
 Timings on CJ's workstation will differ; the gate is measured on the evaluation machine.
