@@ -28,7 +28,7 @@ Status values: `todo` · `doing` · `submitted` · `pass` · `fail` · `blocked 
 
 | ID | Task | Owner | Status | Loop | Notes |
 |---|---|---|---|---|---|
-| N3-0 | Approve `specs/N3.md` | CJ | blocked (needs CJ) | — | DRAFT: only IK continuity drafted so far (nearest-to-`q_init` solution, max joint jump on nearby targets) |
+| N3-0 | Approve `specs/N3.md` | CJ | blocked (needs CJ) | — | No spec yet. CJ will write `specs/N3.md` (sim pick and place) with input formats down to key names, units and shapes. The old IK-continuity planning draft is not used |
 
 ## Team metrics (fill per milestone)
 
