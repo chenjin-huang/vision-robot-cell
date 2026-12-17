@@ -8,6 +8,11 @@ half: low-rotation-variety set. Both halves play in sync and use the same seed-1
 calibration camera, so the board on the gripper is in view at every pose. The pose sets
 come from sim/render_n2_image.py (same seed, same generator), so they match the PNG.
 Joints are interpolated with a smoothstep ease between poses, with a short pause at each.
+When the arm reaches a pose, that pose's board outline (and corner dot) is drawn in the
+same colour as in the PNG and stays, so the last frame of each half matches the PNG.
+Each half is cropped (4:3) to the union of all outlines and the arm's extent. Some outlines of
+the normal set reach past the calibration image edge, so the render uses the same camera pose
+with a slightly wider field of view, just enough that everything fits with a margin.
 If an interpolated frame would collide (self or floor), the move goes through a raised
 via pose instead.
 """
@@ -18,6 +23,9 @@ import sys
 from pathlib import Path
 
 os.environ.setdefault("MUJOCO_GL", "egl")
+import colorsys  # noqa: E402
+
+import mujoco  # noqa: E402
 import numpy as np  # noqa: E402
 from PIL import Image, ImageDraw  # noqa: E402
 
@@ -33,9 +41,9 @@ HALF_H = H // 2                       # 960
 VID_H = round(sc.HEIGHT * W / sc.WIDTH)  # 810 (4:3 render scaled to 1080 wide)
 LABEL_H = HALF_H - VID_H              # 150
 FPS = 30
-HOLD_START, PAUSE, MOVE, HOLD_END = 12, 8, 18, 15  # frames
-LABELS = [("Many angles: calibration works", "角度多樣：可校正"),
-          ("Nearly parallel: too little rotation", "幾乎平行：旋轉不足")]
+HOLD_START, PAUSE, MOVE, HOLD_END = 12, 8, 18, 60  # frames
+LABELS = [l.split(" / ") for l in ri.LABELS]  # same as the PNG, English over 繁中
+CROP_MARGIN = 40                      # px at full render resolution
 LIFT = np.array([0.0, -0.5, 0.5, 0.0, 0.0])  # raises the arm (shoulder back, elbow folded)
 
 
@@ -63,21 +71,65 @@ def order_nn(scene, qs):
         j = min(left, key=lambda k: np.linalg.norm(qs[k] - qs[order[-1]]))
         left.remove(j)
         order.append(j)
-    return [qs[i] for i in order]
+    return order
 
 
 def trajectory(scene, qs):
-    qs = order_nn(scene, [np.asarray(q, float) for q in qs])
+    """Joint vector per frame, and (frame where the arm reaches it, original pose index) per pose."""
+    order = order_nn(scene, [np.asarray(q, float) for q in qs])
+    qs = [np.asarray(qs[i], float) for i in order]
     frames = [qs[0]] * HOLD_START
+    reached = [(0, order[0])]
     vias = bad = 0
-    for a, b in zip(qs[:-1], qs[1:]):
+    for j, (a, b) in enumerate(zip(qs[:-1], qs[1:])):
+        if j > 0:
+            reached.append((len(frames), order[j]))
         frames += [a] * PAUSE
         path, used_via, still_bad = move(scene, a, b, MOVE)
         vias += used_via
         bad += still_bad
         frames += path
+    reached.append((len(frames), order[-1]))
     frames += [qs[-1]] * HOLD_END
-    return frames, vias, bad
+    return frames, reached, vias, bad
+
+
+def outlines(scene, K, T_base_cam, qs):
+    """Projected board outline (pixels) and PNG colour per pose, in build_sets order."""
+    outline = sc.board_outline_obj(sc.BOARD_MARGIN_M)
+    res = []
+    for i, q in enumerate(qs):
+        T = scene.T_base_board(q)
+        uv, _ = sc.project(K, T_base_cam, (T[:3, :3] @ outline.T).T + T[:3, 3])
+        r, g, b = colorsys.hsv_to_rgb(i / len(qs), 0.9, 0.85)
+        res.append((uv, (int(r * 255), int(g * 255), int(b * 255))))
+    return res
+
+
+def arm_extent(scene, K, T_base_cam, frames):
+    """Projected positions of all robot/board geoms (not the floor) over the whole trajectory."""
+    m, d = scene.model, scene.data
+    geoms = [g for g in range(m.ngeom) if m.geom_bodyid[g] != 0]
+    pts = []
+    for q in frames[::3]:
+        scene._set_q(q)
+        mujoco.mj_kinematics(m, d)
+        pw = d.geom_xpos[geoms]
+        pb = (scene.T_base_world[:3, :3] @ pw.T).T + scene.T_base_world[:3, 3]
+        pts.append(sc.project(K, T_base_cam, pb)[0])
+    return np.vstack(pts)
+
+
+def crop_box(pts):
+    """4:3 box (x0, y0, w, h) around pts plus a margin, kept inside the render."""
+    lo, hi = pts.min(0) - CROP_MARGIN, pts.max(0) + CROP_MARGIN
+    w, h = hi - lo
+    w, h = max(w, h * 4 / 3), max(h, w * 3 / 4)
+    w, h = min(w, sc.WIDTH), min(h, sc.HEIGHT)
+    c = (lo + hi) / 2
+    x0 = float(np.clip(c[0] - w / 2, 0, sc.WIDTH - w))
+    y0 = float(np.clip(c[1] - h / 2, 0, sc.HEIGHT - h))
+    return x0, y0, w, h
 
 
 def label_strip(lines, font_en, font_zh):
@@ -94,11 +146,35 @@ def main():
     K, T_base_cam, spread, low = ri.build_sets(scene)
     font_en, font_zh = ri.load_font(44), ri.load_font(46)
     print("font:", " ".join(font_en.getname()))
-    trajs = []
+    # same camera pose, field of view widened just enough that every outline and the arm fit
+    f, c = K[0, 0], K[:2, 2]
+    need = []
+    for qs in (spread, low):
+        fr = trajectory(scene, qs)[0]
+        need.append(np.vstack([arm_extent(scene, K, T_base_cam, fr)] + [uv for uv, _ in outlines(scene, K, T_base_cam, qs)]))
+    off = np.abs(np.vstack(need) - c) + CROP_MARGIN
+    s = min(1.0, float(np.min(c / off.max(0))))
+    fovy = float(np.degrees(2 * np.arctan(sc.HEIGHT / 2 / (f * s))))
+    scene.set_camera(T_base_cam, fovy)
+    K = sc.K_from_fovy(fovy)
+    print(f"render fovy {fovy:.1f} deg (calibration camera scaled by {s:.3f})")
+    trajs, reach, outl, boxes = [], [], [], []
     for name, qs in (("spread", spread), ("low_variety", low)):
-        fr, vias, bad = trajectory(scene, qs)
+        fr, reached, vias, bad = trajectory(scene, qs)
         print(f"{name}: {len(qs)} poses, {len(fr)} frames, via moves {vias}, still colliding {bad}")
+        ol = outlines(scene, K, T_base_cam, qs)
+        pts = np.vstack([arm_extent(scene, K, T_base_cam, fr)] + [uv for uv, _ in ol])
         trajs.append(fr)
+        reach.append(reached)
+        outl.append(ol)
+        boxes.append(crop_box(pts))
+    # one shared crop if it is not much larger than either own crop, else one per half
+    shared = crop_box(np.array([[b[0], b[1]] for b in boxes] + [[b[0] + b[2], b[1] + b[3]] for b in boxes])
+                      + np.array([[CROP_MARGIN, CROP_MARGIN]] * 2 + [[-CROP_MARGIN, -CROP_MARGIN]] * 2))
+    if shared[2] <= 1.15 * min(b[2] for b in boxes):
+        boxes = [shared, shared]
+    for name, b in zip(("top", "bottom"), boxes):
+        print(f"crop {name}: x {b[0]:.0f}-{b[0] + b[2]:.0f}, y {b[1]:.0f}-{b[1] + b[3]:.0f} of {sc.WIDTH}x{sc.HEIGHT}")
     n = max(len(t) for t in trajs)
     trajs = [t + [t[-1]] * (n - len(t)) for t in trajs]
     strips = [label_strip(LABELS[i], font_en, font_zh) for i in range(2)]
@@ -112,7 +188,15 @@ def main():
     for k in range(n):
         frame = np.empty((H, W, 3), np.uint8)
         for half in range(2):
-            img = Image.fromarray(scene.render(trajs[half][k])).resize((W, VID_H), Image.LANCZOS)
+            img = Image.fromarray(scene.render(trajs[half][k])).convert("RGB")
+            draw = ImageDraw.Draw(img)
+            for f0, i in reach[half]:
+                if k >= f0:
+                    uv, col = outl[half][i]
+                    draw.line([tuple(p) for p in uv] + [tuple(uv[0])], fill=col, width=ri.LINE_W, joint="curve")
+                    draw.ellipse([uv[0, 0] - 7, uv[0, 1] - 7, uv[0, 0] + 7, uv[0, 1] + 7], fill=col)
+            x0, y0c, bw, bh = boxes[half]
+            img = img.resize((W, VID_H), Image.LANCZOS, box=(x0, y0c, x0 + bw, y0c + bh))
             y0 = half * HALF_H
             frame[y0:y0 + LABEL_H] = strips[half]
             frame[y0 + LABEL_H:y0 + HALF_H] = np.asarray(img)
