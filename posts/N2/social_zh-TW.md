@@ -1,4 +1,5 @@
-<!-- 草稿，待 CJ 審閱，請勿發布。Facebook／Threads 短文。
+<!-- Published 2026-12-17 on Medium: https://medium.com/@cjhuanglab/a-hand-eye-calibration-that-cant-say-i-don-t-know-7044297954c6
+     Facebook／Threads 短文。
      數字來自 results/N2/20261216T220613Z_seed2950764998/。 -->
 
 視覺引導機械手臂工作站，第二個里程碑：手眼校正（模擬）✅

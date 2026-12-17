@@ -1,4 +1,4 @@
-<!-- 草稿，待 CJ 審閱，請勿發布。
+<!-- Published 2026-12-17 on Medium: https://medium.com/@cjhuanglab/a-hand-eye-calibration-that-cant-say-i-don-t-know-7044297954c6
      所有數字皆來自 results/N2/20261216T220613Z_seed2950764998/（results.json、report.md、trials.csv）。
      求解器 commit：aebe732。 -->
 

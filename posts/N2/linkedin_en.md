@@ -1,4 +1,4 @@
-<!-- DRAFT for CJ's review. Do not publish. ~200 words.
+<!-- Published 2026-12-17 on Medium: https://medium.com/@cjhuanglab/a-hand-eye-calibration-that-cant-say-i-don-t-know-7044297954c6
      Numbers from results/N2/20261216T220613Z_seed2950764998/. -->
 
 Milestone 2 of my vision-guided robot cell: hand-eye calibration in simulation. It passed every check, but the most useful result came from a test outside the gate.

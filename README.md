@@ -12,7 +12,7 @@ that an independent evaluator checks before anything is published.
 | Milestone | Topic | Gate | Status |
 | --- | --- | --- | --- |
 | N1 | Frames and kinematics (sim) / 座標系與運動學（模擬） | IK accuracy, limits, speed | **PASS** (1 loop) |
-| N2 | Hand-eye calibration / 手眼校正 | error vs ground truth | — |
+| N2 | Hand-eye calibration / 手眼校正 | error vs ground truth | **PASS** (1 loop) |
 | N3 | Sim pick-and-place / 模擬夾取放置 | success over 100 trials | — |
 | N4 | Edge defect perception / 邊緣瑕疵偵測 | escape & false-reject rate, ms/frame | — |
 | N5 | Real arm bring-up / 實體手臂啟動 | repeatability (mm) | — |
@@ -44,6 +44,33 @@ Gate run [`20261216T021544Z_seed1014274369`](results/N1/20261216T021544Z_seed101
   位置誤差接近浮點數捨入誤差（中位數 2.3e-16 m），原因是模擬中的機械手臂模型是完全精確的；這不代表實體手臂的精度，實體誤差將在 N5 量測，預期為毫米等級。
 - Method: closed-form geometric initial guesses (including elbow-up／elbow-down, 手肘朝上／朝下), refined with Levenberg–Marquardt inside the joint limits ([`src/vrc/NOTES_N1.md`](src/vrc/NOTES_N1.md)).
   方法：以幾何閉式解產生初始猜測，再以 Levenberg–Marquardt 在關節極限內精修。
+
+### N2 — Hand-eye calibration in simulation / 模擬中的手眼校正
+
+Gate run [`20261216T220613Z_seed2950764998`](results/N2/20261216T220613Z_seed2950764998/report.md): 20 trials, each with a random camera pose and board mount, 15 robot poses, image and joint-reading noise; fresh seed 2950764998.
+關卡執行紀錄如上：20 次試驗，每次都有隨機的相機姿態與標定板安裝位置、15 個手臂姿態，以及影像與關節讀值雜訊。
+
+| | Our solver / 本專案求解器 | Tsai (OpenCV) | Park (OpenCV) |
+| --- | --- | --- | --- |
+| Failed trials / 失敗試驗 | **0 / 20** | 0 / 20 | 0 / 20 |
+| Camera position error, median / 相機位置誤差中位數 | 0.641 mm | 0.535 mm | 0.606 mm |
+| Table points, 95th percentile / 桌面點誤差第 95 百分位 | 0.796 mm | 1.211 mm | 0.739 mm |
+| Median time / 中位時間 | 0.075 s | 0.048 s | 0.039 s |
+
+- All 7 gate checks passed. The tightest was the cross-check against OpenCV: 0.641 mm vs a limit of 0.803 mm.
+  7 項關卡檢查全數通過；餘裕最小的是與 OpenCV 的交叉比對：0.641 毫米，上限 0.803 毫米。
+- **Known weakness (stress set, not gated):** with too little rotation between poses (at most 7.2°), no solver refused to answer. Tsai's answers were off by hundreds of mm (obviously wrong); Park's (about 5–13 mm) and ours (2.9–8.2 mm) were plausibly wrong, with no warning to the caller. The N5 spec will require detecting near-degenerate pose sets (refuse, or warn in a way the caller sees).
+  **已知弱點（壓力測試，不列入關卡）：**姿態之間旋轉太少（最多 7.2°）時，沒有任何求解器拒絕回答。Tsai 偏差數百毫米（明顯錯誤）；Park（約 5–13 毫米）與本專案（2.9–8.2 毫米）則錯得看似合理，呼叫端也收不到任何警告。N5 規格將要求偵測接近退化的姿態組合（拒絕回答，或以呼叫端看得到的方式發出警告）。
+
+  ![Normal pose set vs low rotation variety / 一般姿態組合與旋轉多樣性不足](posts/N2/media/n2_pose_variety.png)
+  *Left: 15 calibration poses at many angles. Right: nearly parallel poses, too little rotation to calibrate.*
+
+  *左：15 個角度各異的校正姿態。右：幾乎平行的姿態，旋轉不足以校正。*
+
+- Simulation only: no lens distortion, exact intrinsics, a perfectly flat board. Real-camera error will be larger (N5).
+  僅限模擬：沒有鏡頭畸變、內部參數完全已知、標定板完美平整；實體相機的誤差會更大（N5）。
+- Method: OpenCV finds the board in each image; the hand-eye solve is our own (Park–Martin, then non-linear refinement on reprojection error) ([`src/vrc/NOTES_N2.md`](src/vrc/NOTES_N2.md)).
+  方法：OpenCV 只負責在影像中找出標定板；手眼求解為本專案自行實作（Park–Martin，再以重投影誤差做非線性精修）。
 
 ## How this repo works
 - This project is built with an AI agent team: a builder agent writes the code, an independent evaluator agent runs each gate, and CJ writes the specs and approves every step (see `CLAUDE.md`). For N1, the test harness was written and checked against deliberately broken solvers before any solver code existed; an independent evaluator agent then ran the gate once on a fresh random seed.

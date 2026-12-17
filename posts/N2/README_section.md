@@ -1,4 +1,5 @@
-<!-- DRAFT for CJ's review. Not applied to README.md yet.
+<!-- Published 2026-12-17 on Medium: https://medium.com/@cjhuanglab/a-hand-eye-calibration-that-cant-say-i-don-t-know-7044297954c6
+     Applied to README.md.
      Source of every number: results/N2/20261216T220613Z_seed2950764998/ (results.json, report.md, trials.csv). -->
 
 <!-- 1) Replace the N2 row in the Status table with: -->
