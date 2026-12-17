@@ -22,7 +22,7 @@ Status values: `todo` · `doing` · `submitted` · `pass` · `fail` · `blocked 
 | N2-1 | Evaluator harness, smoke test, `reference_opencv.py`, `SELFTEST.md` in `eval/N2/` | evaluator | pass | — | `be3d2a3` (pushed). Oracle passes, 3 broken solvers fail, reference (Tsai/Park, seed 1) passes all 7 checks; see `eval/N2/SELFTEST.md`. Gate wall time 359 s. Evaluator ~122k subagent tokens |
 | N2-2 | Hand-eye calibration, own solver (`src/vrc/handeye.py`) | builder-sim | pass | 1 | `aebe732`; gate PASS loop 1; builder ~54k tokens |
 | N2-3 | Full gate run | evaluator | pass | 1 | PASS 7/7, `results/N2/20261216T220613Z_seed2950764998/` (`5b641bf`); evaluator ~42k tokens |
-| N2-4 | Side-by-side image for N2 posts (normal vs low-rotation-variety pose set), `posts/N2/media/` | builder-sim | submitted | 1 | No gate; awaiting CJ review. `0ff6164`: `n2_pose_variety.png` 1208×506, 0.35 MB, seed 11, from the gate's own pose generator; builder ~28k tokens |
+| N2-4 | Side-by-side image for N2 posts (normal vs low-rotation-variety pose set), `posts/N2/media/` | builder-sim | pass | 1 | No gate; approved by CJ (corner dots kept). `0ff6164`: `n2_pose_variety.png` 1208×506, 0.35 MB, seed 11, from the gate's own pose generator; builder ~28k tokens |
 
 ## N3 — Simulated pick and place
 

@@ -22,6 +22,9 @@ Nobody said no. On those 5 trials, all three solvers returned an answer every ti
 | Park (OpenCV) | off by 5.4–6.8 mm in 3 trials, about 13 mm in 2 | 2 of 5 |
 | This project's solver | off by 2.9–8.2 mm (median 4.3 mm) | 0 of 5 |
 
+![Normal pose set vs low rotation variety](media/n2_pose_variety.png)
+*Left: 15 calibration poses at many angles. Right: nearly parallel poses, too little rotation to calibrate.*
+
 Tsai's answer is obviously wrong, so nobody would use it.
 Park's (about 5–13 mm) and ours (2.9–8.2 mm) are the dangerous case: plausibly wrong, with no warning to the caller.
 Two of the three solvers gave believable wrong answers.
