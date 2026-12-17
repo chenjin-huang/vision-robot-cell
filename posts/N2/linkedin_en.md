@@ -7,6 +7,8 @@ In the gate (20 random camera setups, with image and joint noise), the camera po
 
 Then the stress test: robot poses with at most 7.2° of rotation between them, too little to calibrate reliably. No solver refused. OpenCV's Tsai returned camera poses hundreds of millimetres off: obviously wrong. OpenCV's Park (about 5–13 mm off) and ours (2.9–8.2 mm) were plausibly wrong, with no warning to the caller. Only Tsai's trials logged "Not enough informative motions". Two of three solvers gave believable wrong answers.
 
+In the image: left, 15 calibration poses at many angles; right, nearly parallel poses, too little rotation to calibrate.
+
 A warning that only appears in a log is effectively no warning. So I decided: when the real arm arrives (milestone 5), the calibration must refuse, or warn in a way the caller sees.
 
 How it was built: I wrote the spec and thresholds; a builder agent (Claude) wrote the solver; an independent evaluator agent ran the gate once on a fresh seed.
