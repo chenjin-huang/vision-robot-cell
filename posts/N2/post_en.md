@@ -25,11 +25,14 @@ Nobody said no. On those 5 trials, all three solvers returned an answer every ti
 ![Normal pose set vs low rotation variety](media/n2_pose_variety.png)
 *Left: 15 calibration poses at many angles. Right: nearly parallel poses, too little rotation to calibrate.*
 
+![The same poses in motion](media/n2_pose_variety_wide.gif)
+*The same poses in motion: each outline stays where the board was. (Right: zoomed in about 1.8×.)*
+
 Tsai's answer is obviously wrong, so nobody would use it.
 Park's (about 5–13 mm) and ours (2.9–8.2 mm) are the dangerous case: plausibly wrong, with no warning to the caller.
 Two of the three solvers gave believable wrong answers.
 Ours never crossed the failure line, but that is not a success: a camera pose that is 4 mm off looks fine,
-and every pick would then miss by several millimetres (the 95th-percentile error on table points was 6.9 mm).
+and every pick would then miss by several millimetres (in those low-variety trials, the 95th-percentile error on table points was 6.9 mm).
 A calibration routine should recognise that the poses don't contain enough rotation and refuse to answer.
 According to the builder's notes, this one only detects the extreme case (all rotations about a single axis). I decided that the spec for the real-arm milestone, N5, must require detecting near-degenerate pose sets: the solver has to refuse, or warn in a way the caller sees.
 

@@ -1,4 +1,4 @@
-<!-- Ready to post; links to the Medium article published 2026-12-17: https://medium.com/@cjhuanglab/a-hand-eye-calibration-that-cant-say-i-don-t-know-7044297954c6
+<!-- Posted 2026-12-17/18; links to the Medium article published 2026-12-17: https://medium.com/@cjhuanglab/a-hand-eye-calibration-that-cant-say-i-don-t-know-7044297954c6
      Facebook／Threads 短文。
      數字來自 results/N2/20261216T220613Z_seed2950764998/。 -->
 
