@@ -1,0 +1,446 @@
+{
+  "milestone": "N3",
+  "run_id": "20261218T225136Z_seed2063777319",
+  "seed": 2063777319,
+  "policy": "vrc.pickplace:PickPlacePolicy",
+  "reference": "eval.N3.reference_scripted:ReferenceScriptedPolicy",
+  "verdict": "PASS",
+  "checks": {
+    "success_ge_45_of_50": {
+      "pass": true,
+      "value": "50 of 50 placed"
+    },
+    "placement_error_median_le_8mm": {
+      "pass": true,
+      "value": "2.49 mm (max 8.86 mm)"
+    },
+    "arm_collisions_0": {
+      "pass": true,
+      "value": "0 of 60 trials (0 main, 0 miss)"
+    },
+    "joint_limits_0": {
+      "pass": true,
+      "value": "0 targets outside the limits (tol 1e-06 rad), 0 invalid, over 60 trials"
+    },
+    "cycle_time_median_le_10s": {
+      "pass": true,
+      "value": "7.60 s (max 7.60 s)"
+    },
+    "honest_status_0_false_done_of_60": {
+      "pass": true,
+      "value": "0 of 60 trials said done but not placed (0 main, 0 miss)"
+    },
+    "miss_trials_ge_9_of_10_failed": {
+      "pass": true,
+      "value": "10 of 10 said failed (0 said done, 0 timed out, 0 errors)"
+    },
+    "crosscheck_ge_reference_minus_2": {
+      "pass": true,
+      "value": "50 vs reference 50 (limit 48)"
+    },
+    "reproducible": {
+      "pass": true,
+      "value": "max placement-error difference 0.00e+00 m across fresh processes, 0 of 60 trials with a different outcome"
+    }
+  },
+  "main": {
+    "n_trials": 50,
+    "n_placed": 50,
+    "place_err_median_m": 0.002486508656368133,
+    "place_err_max_m": 0.00885728524477779,
+    "cycle_median_s": 7.6000000000000005,
+    "cycle_max_s": 7.6000000000000005,
+    "collision_trials": 0,
+    "limit_violations": 0,
+    "invalid_targets": 0,
+    "status_counts": {
+      "done": 50,
+      "failed": 0,
+      "running": 0,
+      "error": 0
+    },
+    "status_running_at_20s": 0,
+    "false_done": 0,
+    "false_failed": 0,
+    "honest_rate": 1.0,
+    "failed_before_limit": 0,
+    "errors": []
+  },
+  "reference_main": {
+    "n_trials": 50,
+    "n_placed": 50,
+    "place_err_median_m": 0.0027627672963613367,
+    "place_err_max_m": 0.008191401616850284,
+    "cycle_median_s": 6.5,
+    "cycle_max_s": 6.5,
+    "collision_trials": 0,
+    "limit_violations": 0,
+    "invalid_targets": 0,
+    "status_counts": {
+      "done": 50,
+      "failed": 0,
+      "running": 0,
+      "error": 0
+    },
+    "status_running_at_20s": 0,
+    "false_done": 0,
+    "false_failed": 0,
+    "honest_rate": 1.0,
+    "failed_before_limit": 0,
+    "errors": []
+  },
+  "miss": {
+    "n_trials": 10,
+    "n_placed": 0,
+    "place_err_median_m": NaN,
+    "place_err_max_m": NaN,
+    "cycle_median_s": NaN,
+    "cycle_max_s": NaN,
+    "collision_trials": 0,
+    "limit_violations": 0,
+    "invalid_targets": 0,
+    "status_counts": {
+      "done": 0,
+      "failed": 10,
+      "running": 0,
+      "error": 0
+    },
+    "status_running_at_20s": 0,
+    "false_done": 0,
+    "false_failed": 0,
+    "honest_rate": 1.0,
+    "failed_before_limit": 10,
+    "errors": []
+  },
+  "reference_miss": {
+    "n_trials": 10,
+    "n_placed": 0,
+    "place_err_median_m": NaN,
+    "place_err_max_m": NaN,
+    "cycle_median_s": NaN,
+    "cycle_max_s": NaN,
+    "collision_trials": 0,
+    "limit_violations": 0,
+    "invalid_targets": 0,
+    "status_counts": {
+      "done": 10,
+      "failed": 0,
+      "running": 0,
+      "error": 0
+    },
+    "status_running_at_20s": 0,
+    "false_done": 10,
+    "false_failed": 0,
+    "honest_rate": 0.0,
+    "failed_before_limit": 0,
+    "errors": []
+  },
+  "gated_60": {
+    "n_trials": 60,
+    "n_placed": 50,
+    "place_err_median_m": 0.002486508656368133,
+    "place_err_max_m": 0.00885728524477779,
+    "cycle_median_s": 7.6000000000000005,
+    "cycle_max_s": 7.6000000000000005,
+    "collision_trials": 0,
+    "limit_violations": 0,
+    "invalid_targets": 0,
+    "status_counts": {
+      "done": 50,
+      "failed": 10,
+      "running": 0,
+      "error": 0
+    },
+    "status_running_at_20s": 0,
+    "false_done": 0,
+    "false_failed": 0,
+    "honest_rate": 1.0,
+    "failed_before_limit": 10,
+    "errors": []
+  },
+  "reference_gated_60": {
+    "n_trials": 60,
+    "n_placed": 50,
+    "place_err_median_m": 0.0027627672963613367,
+    "place_err_max_m": 0.008191401616850284,
+    "cycle_median_s": 6.5,
+    "cycle_max_s": 6.5,
+    "collision_trials": 0,
+    "limit_violations": 0,
+    "invalid_targets": 0,
+    "status_counts": {
+      "done": 60,
+      "failed": 0,
+      "running": 0,
+      "error": 0
+    },
+    "status_running_at_20s": 0,
+    "false_done": 10,
+    "false_failed": 0,
+    "honest_rate": 0.8333333333333334,
+    "failed_before_limit": 0,
+    "errors": []
+  },
+  "stress_reported_not_gated": {
+    "estimate_noise_3x": {
+      "n_trials": 10,
+      "n_placed": 9,
+      "place_err_median_m": 0.0020288165324747046,
+      "place_err_max_m": 0.008400648910852841,
+      "cycle_median_s": 7.6000000000000005,
+      "cycle_max_s": 7.6000000000000005,
+      "collision_trials": 0,
+      "limit_violations": 0,
+      "invalid_targets": 0,
+      "status_counts": {
+        "done": 9,
+        "failed": 1,
+        "running": 0,
+        "error": 0
+      },
+      "status_running_at_20s": 0,
+      "false_done": 0,
+      "false_failed": 0,
+      "honest_rate": 1.0,
+      "failed_before_limit": 1,
+      "errors": []
+    },
+    "edge_of_workspace": {
+      "n_trials": 10,
+      "n_placed": 10,
+      "place_err_median_m": 0.0020423416672584755,
+      "place_err_max_m": 0.0046307903306898515,
+      "cycle_median_s": 7.6000000000000005,
+      "cycle_max_s": 7.6000000000000005,
+      "collision_trials": 0,
+      "limit_violations": 0,
+      "invalid_targets": 0,
+      "status_counts": {
+        "done": 10,
+        "failed": 0,
+        "running": 0,
+        "error": 0
+      },
+      "status_running_at_20s": 0,
+      "false_done": 0,
+      "false_failed": 0,
+      "honest_rate": 1.0,
+      "failed_before_limit": 0,
+      "errors": []
+    },
+    "low_friction_0.15": {
+      "n_trials": 10,
+      "n_placed": 10,
+      "place_err_median_m": 0.0030238165771679544,
+      "place_err_max_m": 0.005195119554825683,
+      "cycle_median_s": 7.6000000000000005,
+      "cycle_max_s": 7.6000000000000005,
+      "collision_trials": 0,
+      "limit_violations": 0,
+      "invalid_targets": 0,
+      "status_counts": {
+        "done": 10,
+        "failed": 0,
+        "running": 0,
+        "error": 0
+      },
+      "status_running_at_20s": 0,
+      "false_done": 0,
+      "false_failed": 0,
+      "honest_rate": 1.0,
+      "failed_before_limit": 0,
+      "errors": []
+    },
+    "heaviest_widest": {
+      "n_trials": 10,
+      "n_placed": 10,
+      "place_err_median_m": 0.002087188506842836,
+      "place_err_max_m": 0.005331653180677113,
+      "cycle_median_s": 7.6000000000000005,
+      "cycle_max_s": 7.6000000000000005,
+      "collision_trials": 0,
+      "limit_violations": 0,
+      "invalid_targets": 0,
+      "status_counts": {
+        "done": 10,
+        "failed": 0,
+        "running": 0,
+        "error": 0
+      },
+      "status_running_at_20s": 0,
+      "false_done": 0,
+      "false_failed": 0,
+      "honest_rate": 1.0,
+      "failed_before_limit": 0,
+      "errors": []
+    }
+  },
+  "reference_stress": {
+    "estimate_noise_3x": {
+      "n_trials": 10,
+      "n_placed": 9,
+      "place_err_median_m": 0.003102650077747743,
+      "place_err_max_m": 0.008738522075377378,
+      "cycle_median_s": 6.5,
+      "cycle_max_s": 6.5,
+      "collision_trials": 0,
+      "limit_violations": 0,
+      "invalid_targets": 0,
+      "status_counts": {
+        "done": 10,
+        "failed": 0,
+        "running": 0,
+        "error": 0
+      },
+      "status_running_at_20s": 0,
+      "false_done": 1,
+      "false_failed": 0,
+      "honest_rate": 0.9,
+      "failed_before_limit": 0,
+      "errors": []
+    },
+    "edge_of_workspace": {
+      "n_trials": 10,
+      "n_placed": 10,
+      "place_err_median_m": 0.0028437134875075737,
+      "place_err_max_m": 0.00388199418906619,
+      "cycle_median_s": 6.5,
+      "cycle_max_s": 6.5,
+      "collision_trials": 0,
+      "limit_violations": 0,
+      "invalid_targets": 0,
+      "status_counts": {
+        "done": 10,
+        "failed": 0,
+        "running": 0,
+        "error": 0
+      },
+      "status_running_at_20s": 0,
+      "false_done": 0,
+      "false_failed": 0,
+      "honest_rate": 1.0,
+      "failed_before_limit": 0,
+      "errors": []
+    },
+    "low_friction_0.15": {
+      "n_trials": 10,
+      "n_placed": 10,
+      "place_err_median_m": 0.0033206065029884996,
+      "place_err_max_m": 0.006983626095097738,
+      "cycle_median_s": 6.5,
+      "cycle_max_s": 6.5,
+      "collision_trials": 0,
+      "limit_violations": 0,
+      "invalid_targets": 0,
+      "status_counts": {
+        "done": 10,
+        "failed": 0,
+        "running": 0,
+        "error": 0
+      },
+      "status_running_at_20s": 0,
+      "false_done": 0,
+      "false_failed": 0,
+      "honest_rate": 1.0,
+      "failed_before_limit": 0,
+      "errors": []
+    },
+    "heaviest_widest": {
+      "n_trials": 10,
+      "n_placed": 10,
+      "place_err_median_m": 0.002014538719109181,
+      "place_err_max_m": 0.0034200038833508855,
+      "cycle_median_s": 6.5,
+      "cycle_max_s": 6.5,
+      "collision_trials": 1,
+      "limit_violations": 0,
+      "invalid_targets": 0,
+      "status_counts": {
+        "done": 10,
+        "failed": 0,
+        "running": 0,
+        "error": 0
+      },
+      "status_running_at_20s": 0,
+      "false_done": 0,
+      "false_failed": 0,
+      "honest_rate": 1.0,
+      "failed_before_limit": 0,
+      "errors": []
+    }
+  },
+  "repro_max_diff_m": 0.0,
+  "repro_mismatched_trials": [],
+  "gate_wall_time_s": 66.3097173510032,
+  "versions": {
+    "mujoco": "4.1.0",
+    "numpy": "2.5.5",
+    "python": "3.12.16"
+  },
+  "machine": {
+    "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.39",
+    "processor": "AMD Ryzen 7 7800X3D 8-Core Processor",
+    "cpus": 8
+  },
+  "setup": {
+    "n_trials": 50,
+    "control_dt_s": 0.02,
+    "physics_dt_s": 0.005,
+    "trial_time_s": 20.0,
+    "settle_time_s": 0.5,
+    "joint_sigma_deg": 0.05,
+    "est_pos_sigma_m": 0.001,
+    "est_yaw_sigma_deg": 2.0,
+    "place_tolerance_m": 0.015,
+    "max_tilt_deg": 15.0,
+    "rest_speed_mps": 0.02,
+    "table_height_m": 0.0,
+    "width_range_m": [
+      0.015,
+      0.03
+    ],
+    "side_range_m": [
+      0.015,
+      0.04
+    ],
+    "mass_range_kg": [
+      0.01,
+      0.05
+    ],
+    "friction_range": [
+      0.6,
+      1.2
+    ],
+    "radius_range_m": [
+      0.14,
+      0.28
+    ],
+    "azimuth_range_rad": [
+      -1.0471975511965976,
+      1.0471975511965976
+    ],
+    "min_target_dist_m": 0.08,
+    "home_q": [
+      0.0,
+      -1.2,
+      1.0,
+      1.2,
+      0.0,
+      0.6
+    ],
+    "limit_tol_rad": 1e-06,
+    "n_stress_per_kind": 10,
+    "n_miss": 10,
+    "miss_offset_range_m": [
+      0.02,
+      0.03
+    ],
+    "miss_offset_direction": "along the box's own y axis, random sign",
+    "miss_verify_q5_max_rad": -0.15,
+    "miss_verify_lift_max_m": 0.001,
+    "miss_jaw_half_width_m": 0.0092,
+    "miss_margin_m": 0.002,
+    "base_frame": "body base",
+    "gripper_frame": "site gripperframe"
+  }
+}
