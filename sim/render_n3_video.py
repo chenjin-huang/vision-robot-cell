@@ -38,9 +38,16 @@ FPS = 30
 SLOW = 1.5                   # playback 1.5x longer than sim time (0.67x speed), uniform
 INTRO_S, HOLD_S = 0.5, 2.0
 
-# fixed camera: looking from the front (+x) back towards the robot, so the box-vs-estimate gap
-# (mostly along y) runs across the image; the target disc is in front of the box.
-CAM = dict(lookat=[0.15, 0.04, 0.10], distance=0.50, azimuth=215.0, elevation=-42.0)
+# fixed camera, low and close, looking back towards the robot (-x) from slightly on the +y side of
+# the miss grasp. The estimate is offset from the box along y, so the closed jaws and the box sit
+# side by side across the image; because the camera is on the jaws' side, the nearer box projects
+# away from the jaw tip instead of over it, and the table shows between them. The target disc (and
+# the reference's empty gripper over it) is in view on the left.
+CAM = dict(lookat=[0.16, 0.045, 0.055], distance=0.30, azimuth=198.0, elevation=-24.0)
+# status badge in the bottom-right corner, slow-motion tag in the bottom-left corner of each render:
+# the strip below the jaw tips and the target disc is clear of arm, box and target in every frame
+# (checked with segmentation renders); the top corners are crossed by the arm.
+BADGE_W, BADGE_H, BADGE_MARGIN = 400, 150, 12
 
 FONT_REG = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
 FONT_BOLD = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
@@ -113,23 +120,26 @@ def label_strip(lines, f_en, f_zh):
 
 
 def overlay(img, status, fonts):
-    """Status badge (bottom centre) and the small slow-motion tag (top right)."""
+    """Status badge (bottom right) and the small slow-motion tag (bottom left)."""
     f_st, f_st_zh, f_st_b, f_st_zh_b, f_tag = fonts
     en, zh, bg, fg = STATUS[status]
     final = status != "running"
     fe, fz = (f_st_b, f_st_zh_b) if final else (f_st, f_st_zh)
     layer = Image.new("RGBA", img.size, (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
-    bw, bh = 460, 200
-    x0, y0 = (W - bw) // 2, VID_H - bh - 28
+    bw, bh = BADGE_W, BADGE_H
+    x0, y0 = W - bw - BADGE_MARGIN, VID_H - bh - BADGE_MARGIN
+    cx = x0 + bw / 2
     d.rounded_rectangle([x0, y0, x0 + bw, y0 + bh], radius=28, fill=bg,
                         outline=(255, 255, 255, 255) if final else None, width=5 if final else 0)
-    d.text((W / 2, y0 + 62), en, font=fe, fill=fg, anchor="mm")
-    d.text((W / 2, y0 + 148), zh, font=fz, fill=fg, anchor="mm")
+    d.text((cx, y0 + 48), en, font=fe, fill=fg, anchor="mm")
+    d.text((cx, y0 + 110), zh, font=fz, fill=fg, anchor="mm")
     tag = "Slow motion / 慢動作"
     tw = d.textlength(tag, font=f_tag)
-    d.rounded_rectangle([W - tw - 44, 18, W - 16, 66], radius=12, fill=(0, 0, 0, 110))
-    d.text((W - tw - 30, 42), tag, font=f_tag, fill=(240, 240, 240, 230), anchor="lm")
+    ty = VID_H - BADGE_MARGIN - 24
+    d.rounded_rectangle([BADGE_MARGIN, ty - 24, BADGE_MARGIN + tw + 28, ty + 24], radius=12,
+                        fill=(0, 0, 0, 110))
+    d.text((BADGE_MARGIN + 14, ty), tag, font=f_tag, fill=(240, 240, 240, 230), anchor="lm")
     return Image.alpha_composite(img.convert("RGBA"), layer).convert("RGB")
 
 
@@ -149,8 +159,8 @@ def main():
     cam.distance, cam.azimuth, cam.elevation = CAM["distance"], CAM["azimuth"], CAM["elevation"]
 
     f_en, f_zh = load_font(FONT_REG, 50), load_font(FONT_REG, 50)
-    fonts = (load_font(FONT_REG, 76), load_font(FONT_REG, 64), load_font(FONT_BOLD, 80),
-             load_font(FONT_BOLD, 68), load_font(FONT_REG, 28))
+    fonts = (load_font(FONT_REG, 62), load_font(FONT_REG, 50), load_font(FONT_BOLD, 66),
+             load_font(FONT_BOLD, 54), load_font(FONT_REG, 28))
     print("font:", " ".join(f_en.getname()))
     strips = [label_strip(LABELS[i], f_en, f_zh) for i in range(2)]
 
