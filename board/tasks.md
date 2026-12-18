@@ -30,7 +30,8 @@ Status values: `todo` · `doing` · `submitted` · `pass` · `fail` · `blocked 
 
 | ID | Task | Owner | Status | Loop | Notes |
 |---|---|---|---|---|---|
-| N3-0 | Approve `specs/N3.md` | CJ | blocked (needs CJ) | — | No spec yet. CJ will write `specs/N3.md` (sim pick and place) with input formats down to key names, units and shapes. The old IK-continuity planning draft is not used |
+| N3-0 | Approve `specs/N3.md` (incl. final thresholds) | CJ | blocked (needs CJ) | — | DRAFT from CJ (`9944f9c`), decisions 2026-12-18 at its end; thresholds provisional until the evaluator's self-test |
+| N3-1 | Evaluator harness, smoke test, `reference_scripted.py`, `SELFTEST.md` in `eval/N3/` | evaluator | pass | — | `e1737ff` (not pushed). Reference passes all provisional checks on seeds 1–3 (50/50, median 2.90–2.98 mm, cycle 6.50 s); 3 broken policies FAIL. Open questions for CJ: honest-status coverage, cross-check binding at 48, low friction not a stress. Gate wall time 26–48 s. Evaluator ~209k subagent tokens |
 
 ## Team metrics (fill per milestone)
 
