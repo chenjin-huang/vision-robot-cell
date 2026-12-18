@@ -33,7 +33,8 @@ Status values: `todo` · `doing` · `submitted` · `pass` · `fail` · `blocked 
 | N3-0 | Approve `specs/N3.md` (incl. final thresholds) | CJ | pass | — | APPROVED 2026-12-19 (`576bfbf`): cycle 10 s, 10 gated miss trials, tolerance 1e-6 rad, low-friction stress 0.15, gripper facts in spec |
 | N3-1 | Evaluator harness, smoke test, `reference_scripted.py`, `SELFTEST.md` in `eval/N3/` | evaluator | pass | — | `e1737ff` (not pushed). Reference passes all provisional checks on seeds 1–3 (50/50, median 2.90–2.98 mm, cycle 6.50 s); 3 broken policies FAIL. Open questions for CJ: honest-status coverage, cross-check binding at 48, low friction not a stress. Gate wall time 26–48 s. Evaluator ~209k subagent tokens |
 | N3-1b | Harness update for the approved spec (miss trials, 10 s, 1e-6 rad, friction 0.15); self-test re-run | evaluator | pass | — | `27a04b9` (not pushed). Results as expected (reference fails only honesty/miss, 10/10 false done; grasp-check probe 10/10 failed, 0 false done; broken policies FAIL). Miss-trial box cap 37.6 mm accepted by CJ (spec amendment `8a71fd8`, Decisions 11–13). Evaluator ~295k subagent tokens for N3-1 + N3-1b |
-| N3-2 | Pick-and-place policy (`src/vrc/pickplace.py`, `NOTES_N3.md`) | builder-sim | in progress | 1 | Budget: at most 2 loops (CJ). Builder must not read `eval/N3/`; runs the smoke command only |
+| N3-2 | Pick-and-place policy (`src/vrc/pickplace.py`, `NOTES_N3.md`) | builder-sim | pass | 1 | `b9de379`; gate PASS loop 1 (of max 2). Builder did not read `eval/N3/`. Builder ~111k tokens |
+| N3-3 | Full gate run | evaluator | pass | 1 | PASS 9/9, `results/N3/20261218T225136Z_seed2063777319/` (`b451543`); evaluator ~29k tokens |
 
 ## Team metrics (fill per milestone)
 
@@ -41,3 +42,4 @@ Status values: `todo` · `doing` · `submitted` · `pass` · `fail` · `blocked 
 |---|---|---|---|---|---|
 | N1 | yes | 1 | 1 (conda env note) | Guard crashed on force push after history rewrite; fixed by CJ (`c174663`) | 1 loop; builder ~47k + evaluator ~32k subagent tokens, well within share |
 | N2 | yes | 1 | 0 | Stress set (low rotation variety): all three return an answer; Tsai's is obviously wrong (hundreds of mm), ours is plausibly wrong (3–8 mm). Not gated; requirement for N5 spec (degeneracy detection). | 1 loop; evaluator harness ~122k + builder ~54k + gate ~42k subagent tokens (~218k, about 2.8× N1) |
+| N3 | yes | 1 | 2 (spec decisions after self-test; miss-trial box cap) | Not gated: a box caught off-centre along the jaw reads like a centred grasp, so outside sure-miss trials a "done" can be ~15 mm off (builder's notes). Max placement error 8.86 mm (median gated). Low-friction stress (0.15) still not a stress | 1 loop; evaluator harness + update ~295k + builder ~111k + gate ~29k subagent tokens (~435k, about 2× N2) |
