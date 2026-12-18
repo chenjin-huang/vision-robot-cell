@@ -24,3 +24,4 @@
 | 2026-12-19 | Approved `specs/N3.md` (frozen). Thresholds frozen after the evaluator's self-test; cycle time raised to 10 s |
 | 2026-12-19 | N3 honesty: 10 gated miss trials added; 0 false "done" over all 60 trials and ≥ 9 of 10 miss trials must end "failed" |
 | 2026-12-19 | N3 cross-check kept at reference − 2; gripper facts stated in the spec; joint-limit tolerance 1e-6 rad; low-friction stress 0.15 |
+| 2026-12-19 | N3 spec amended before the builder started: miss-trial boxes capped at 0.0376 m and each must be a sure miss (a longer box can be gripped by its end, penalising an honest "done"); collisions counted over all 60 trials; builder must not read `eval/N3/` |
