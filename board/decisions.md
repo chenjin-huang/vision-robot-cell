@@ -20,3 +20,7 @@
 | 2026-12-17 | N2 frames: gripper = site `gripperframe`; base = robot base body |
 | 2026-12-17 | From N3 on, every spec defines its input formats down to key names, units and shapes (N2 left the board dict's keys unnamed) |
 | 2026-12-17 | N2 stress finding: under low rotation variety all three solvers return an answer (OpenCV only logs a warning); ours is plausibly wrong (3–8 mm). N5 spec must require detection of near-degenerate pose sets: refuse, or warn in a way the caller sees (not only a log) |
+| 2026-12-18 | N5 stretch goal (not gated): when the pose set is near-degenerate, suggest a next pose (least-covered rotation axis), checked for reachability with the N1 IK |
+| 2026-12-19 | Approved `specs/N3.md` (frozen). Thresholds frozen after the evaluator's self-test; cycle time raised to 10 s |
+| 2026-12-19 | N3 honesty: 10 gated miss trials added; 0 false "done" over all 60 trials and ≥ 9 of 10 miss trials must end "failed" |
+| 2026-12-19 | N3 cross-check kept at reference − 2; gripper facts stated in the spec; joint-limit tolerance 1e-6 rad; low-friction stress 0.15 |
