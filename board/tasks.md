@@ -30,8 +30,9 @@ Status values: `todo` · `doing` · `submitted` · `pass` · `fail` · `blocked 
 
 | ID | Task | Owner | Status | Loop | Notes |
 |---|---|---|---|---|---|
-| N3-0 | Approve `specs/N3.md` (incl. final thresholds) | CJ | blocked (needs CJ) | — | DRAFT from CJ (`9944f9c`), decisions 2026-12-18 at its end; thresholds provisional until the evaluator's self-test |
+| N3-0 | Approve `specs/N3.md` (incl. final thresholds) | CJ | pass | — | APPROVED 2026-12-19 (`576bfbf`): cycle 10 s, 10 gated miss trials, tolerance 1e-6 rad, low-friction stress 0.15, gripper facts in spec |
 | N3-1 | Evaluator harness, smoke test, `reference_scripted.py`, `SELFTEST.md` in `eval/N3/` | evaluator | pass | — | `e1737ff` (not pushed). Reference passes all provisional checks on seeds 1–3 (50/50, median 2.90–2.98 mm, cycle 6.50 s); 3 broken policies FAIL. Open questions for CJ: honest-status coverage, cross-check binding at 48, low friction not a stress. Gate wall time 26–48 s. Evaluator ~209k subagent tokens |
+| N3-1b | Harness update for the approved spec (miss trials, 10 s, 1e-6 rad, friction 0.15); self-test re-run | evaluator | blocked (needs CJ) | — | `27a04b9` (not pushed). Results as expected (reference fails only honesty/miss, 10/10 false done; grasp-check probe 10/10 failed, 0 false done; broken policies FAIL). Mismatch: miss trials exclude boxes > 37.6 mm long (cannot be a sure miss with a ≤ 30 mm offset). Builder not started. Evaluator ~295k subagent tokens for N3-1 + N3-1b |
 
 ## Team metrics (fill per milestone)
 
