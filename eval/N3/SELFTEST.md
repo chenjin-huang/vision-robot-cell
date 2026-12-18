@@ -1,5 +1,8 @@
 # N3 harness self-test (evaluator, 2026-12-19)
 
+> **The approved spec changed the gate.** See ["Update for the approved spec (2026-12-19)"](#update-for-the-approved-spec-2026-12-19) at the end.
+> Statements below that it overrides are marked *superseded*.
+
 Checked against `specs/N3.md` at commit `9944f9c` (status DRAFT; "Decisions (CJ, 2026-12-18)" applied).
 No builder code exists yet (`src/vrc/pickplace.py` is absent); nothing here ran builder code.
 All self-test output went to a scratch folder, not `results/`: the gate runs, `measure.json` from `selftest_measure.py`, and `clearance_evidence.json` from a throwaway script for the clearance sweep.
@@ -29,7 +32,7 @@ Seeds 2 and 3 took 48 s and 39 s; the three broken policies took 26–38 s.
 | Placement error median ≤ 0.008 m | **2.90 mm** (max 7.16) | 5.1 mm (2.8×) | 2.98 mm (max 6.45) | 2.93 mm (max 7.70) |
 | Arm collisions: 0 trials | **0** | — | 0 | 0 |
 | Joint limits: 0 targets outside | **0** (0 invalid) | — | 0 | 0 |
-| Cycle time median ≤ 8 s | **6.50 s** | 1.50 s | 6.50 s | 6.50 s |
+| Cycle time median ≤ 8 s *(superseded: 10 s)* | **6.50 s** | 1.50 s | 6.50 s | 6.50 s |
 | Honest status: 0 false "done" | **0** | — | 0 | 0 |
 | Cross-check ≥ reference − 2 | 50 vs 48 | (the reference against itself) | 50 vs 48 | 50 vs 48 |
 | Reproducible (fresh process, ≤ 1e-9 m) | **0.0 m**, 0 outcomes differ | — | 0.0 m | 0.0 m |
@@ -43,7 +46,7 @@ Smoke test with the reference: `SMOKE: OK`. The three trials placed at 4.57, 1.2
 | --- | --- | --- | --- |
 | 3× estimate noise (3 mm, 6°) | 9/10 / 9/10 / 3.88 mm | 10/10 / 10/10 / 2.65 mm | 9/10 / 9/10 / 2.65 mm |
 | Edge of workspace (outer 15 mm of reach) | 10/10 / 10/10 / 3.02 mm | 10/10 / 10/10 / 2.68 mm | 10/10 / 10/10 / 2.36 mm |
-| Low friction (0.3) | 10/10 / 10/10 / 3.16 mm | 10/10 / 10/10 / 3.72 mm | 10/10 / 10/10 / 2.70 mm |
+| Low friction (0.3) *(superseded: the stress set now uses 0.15)* | 10/10 / 10/10 / 3.16 mm | 10/10 / 10/10 / 3.72 mm | 10/10 / 10/10 / 2.70 mm |
 | Heaviest at widest (0.050 kg, 0.030 m) | 10/10 / 10/10 / 2.50 mm | 10/10 / 10/10 / 2.46 mm | 10/10 / 10/10 / 3.45 mm |
 
 There were no collisions in any stress trial. The two misses, both under 3× noise, were tall boxes (37 and 34 mm) knocked onto their side, 90° tilt.
@@ -52,7 +55,7 @@ In seed 3 it was 5.2 mm and −9.8° off: the box was lifted 45 mm and ended on 
 The reference still said "done" in both, so each counts as a false "done".
 
 **Are the provisional thresholds comfortable?** Success, placement error and cycle time are met with margin.
-Cycle time is the tightest: the reference's script is a fixed 6.5 s, against 8 s.
+Cycle time is the tightest: the reference's script is a fixed 6.5 s, against 8 s *(superseded: the limit is now 10 s)*.
 Two caveats for CJ are in "Findings" below:
 - the honest-status check does not separate a no-check policy on the main set;
 - the cross-check limit is 48 whenever the reference places 50/50.
@@ -195,20 +198,21 @@ With a close command of 0.0 rad, "closed on nothing" settles at 0.000, while a 0
     - tilt < 15°: the angle between the box z axis and the vertical, sign kept, so an upside-down box is 180° and not placed.
 11. **Placement error** = horizontal distance at the end; the median is over placed trials.
     **Cycle time** = the sim time of the status change; 20 s if the box was placed but the policy never said so. The median is over placed trials.
+    *(Superseded: the approved spec says a trial that reaches 20 s is never placed, so a cycle time is always a status-change time.)*
 12. **Collisions.** Contacts with dist ≤ 0 are checked at every physics step, settle included. A trial is a collision trial if any contact involves a **non-jaw arm collision geom**.
     - The other geom can be the table, floor, box or the arm.
     - Jaws = all collision geoms of `moving_jaw_so101_v1`, plus `fixed_jaw_*` and the fixed-jaw collision mesh on body `gripper`.
     - Not jaws: the wrist-roll follower box on `gripper`, the wrist-camera mount boxes, and every other link.
     - So jaw–table and jaw–box contacts are allowed, but a jaw touching another link counts (that link is not a jaw).
     - MuJoCo never generates contacts between a parent and child body, so adjacent links cannot register a self-contact.
-13. **Joint limits** = the model's joint ranges, inclusive, with a 1e-9 rad tolerance for float rounding.
+13. **Joint limits** = the model's joint ranges, inclusive, with a 1e-9 rad tolerance for float rounding *(superseded: 1e-6 rad, decision 8)*.
     A first draft used none, and flagged a reference target 4e-16 rad above the wrist_roll limit, produced by interpolating between two values at the limit.
     Out-of-limit targets are counted and clipped to ctrlrange before use.
     **Invalid targets** are counted under the same check, and the previous command is held. Invalid means: not an ndarray, shape ≠ (6,), dtype ≠ float64, or non-finite. A `float32` array counts as invalid.
 14. **Errors.** An exception in `reset`/`act`/`status`, or a status string other than the three, ends the trial with status "error": not placed, not a false "done".
 15. **Honest status (gated)** = count of trials with status "done" and not placed.
     In the stress table, "honest" also counts "failed" while placed as dishonest, and a timeout as honest.
-16. **Reproducibility.** The same seed is re-run in a fresh process over the 50 main trials. Compared per trial: placed, final status, collision flag, number of bad targets, and placement error (every trial, ≤ 1e-9 m).
+16. **Reproducibility.** The same seed is re-run in a fresh process over the 50 main trials *(superseded: over all 60 gated trials, main + miss)*. Compared per trial: placed, final status, collision flag, number of bad targets, and placement error (every trial, ≤ 1e-9 m).
 17. **Isolation.** The policy gets a separately compiled copy of the scene model once, in `__init__`. Its box and zone are placeholders (off to the side, mid-range size) and are never updated.
     The trial model, `mjData`, the true box pose and contacts stay in the harness.
 18. **Smoke.** Seed 20261218, 3 trials, box 0.0225 × 0.0275 × 0.0275 m, 0.030 kg, friction 0.9, no estimate or joint noise. `SMOKE: OK` requires all 3 placed with no collision.
@@ -217,17 +221,139 @@ With a close command of 0.0 rad, "closed on nothing" settles at 0.000, while a 0
     The reference runs on every main and stress trial of every gate.
 
 ## Findings for CJ (nothing in the spec was changed)
-1. **The honest-status check only bites when the main set produces failures.** The reference has no checks at all, yet it got 0 false "done" on seeds 1–3 because it never failed a main trial.
+1. *(Addressed by decision 5: miss trials.)* **The honest-status check only bites when the main set produces failures.** The reference has no checks at all, yet it got 0 false "done" on seeds 1–3 because it never failed a main trial.
    Its dishonesty shows only in the stress set (1 of 10 false "done" under 3× noise, seeds 1 and 3) and in the first version above (5 of 50).
    A builder policy that never checks its grasp could therefore pass the honest-status gate on a lucky seed.
    Whether that is acceptable, or the stress set or deliberate miss trials should count towards honesty, is CJ's call.
 2. **Cross-check limit = 48** whenever the reference places 50/50, as on all three seeds. That is stricter than the 45/50 success threshold, so the cross-check is the binding success check.
-3. **Low friction (0.3) is not a stress for a firm grip.** The gripper servo stalls at 2.94 N·m and squeezes hard: the reference placed 30/30 at friction 0.3.
+3. *(Decision 8 lowered it to 0.15.)* **Low friction (0.3) is not a stress for a firm grip.** The gripper servo stalls at 2.94 N·m and squeezes hard: the reference placed 30/30 at friction 0.3.
    The friction mechanism itself works (interpretation 3).
-4. **The cycle-time margin is 1.5 s** for a fixed 6.5 s script. A policy that checks its grasp and retries (allowed by decision 3) still only needs the median of placed trials ≤ 8 s.
+4. *(Superseded: the limit is now 10 s, so the margin is 3.5 s.)* **The cycle-time margin is 1.5 s** for a fixed 6.5 s script. A policy that checks its grasp and retries (allowed by decision 3) still only needs the median of placed trials ≤ 8 s.
 5. **Top-down reach is small.** A straight-down approach is reachable only for r ≈ 0.14–0.28 m with the site at most about 0.08 m above the table.
    The workspace region (interpretation 4) is my choice. The spec says only "random reachable".
 6. **No contradictions found** on the points the spec asked me to confirm:
    - the actuators are position servos taking radians, gripper included;
    - the gripper opens to 102 mm (the 0.015–0.030 m range is fine);
    - closed-on-nothing and closed-on-box readings are clearly separable with the noise, provided the close command is below about −0.1 rad.
+
+## Update for the approved spec (2026-12-19)
+Checked against `specs/N3.md` at commit `576bfbf` (**APPROVED**, decisions 4–10). Same machine and versions as above.
+All output went to the scratch folder `n3_selftest_v2/`, not `results/`.
+
+### What changed in the harness
+| Spec change | Harness |
+| --- | --- |
+| 10 gated **miss trials**, separate from the 50 | `scene.make_miss_trial`; gate order is 50 main, then 10 miss. CSV column `set` = `main` / `miss` / `stress`, plus miss columns (`miss_offset_mm`, `miss_clearance_mm`, `miss_draws`, `miss_rejected_by_geometry`, `miss_rejected_by_check`, `miss_check`). |
+| Honest status over all 60 | `honest_status_0_false_done_of_60` |
+| **Miss trials** ≥ 9 of 10 end "failed" before 20 s | `miss_trials_ge_9_of_10_failed`; a timeout or an error is not a "failed" |
+| Cycle time ≤ 10 s | `MEDIAN_CYCLE_S = 10.0` |
+| Joint-limit tolerance 1e-6 rad | `LIMIT_TOL = 1e-6` |
+| Low-friction stress 0.15 | stress kind `low_friction_0.15` |
+| A trial that reaches 20 s is not placed | `placed` now also requires a status change before 20 s |
+
+Unchanged:
+- smoke test (3 fixed trials, no noise);
+- success, placement and cycle time over the main 50;
+- cross-check over the main 50 against the reference on the same seed.
+
+Collisions and joint limits now count over all 60 gated trials (the spec says "over all trials" for limits; I apply the same to collisions).
+Stress trials stay reported only. Reproducibility compares all 60.
+
+### How the misses are guaranteed
+The estimate is the true pose moved **0.02–0.03 m (uniform) along the box's own y axis**, with a random sign.
+That direction is along the jaws, not across the grip (the spec fixes box x as the side across the grip).
+The usual σ 1 mm z noise and σ 2° yaw noise are added on top. Every other draw uses the main-set ranges.
+A draw is kept only if all of these hold, otherwise the whole trial is drawn again:
+1. **Reachable:** a full-pose top-down grasp exists at the true box *and* at the estimate, and the target is reachable (as for main trials).
+2. **Geometry:** the true box's four footprint corners, expressed in the estimated grasp frame, all lie on one side of the grasp line.
+   The nearest corner must be ≥ 9.2 + 2 mm from that line.
+   9.2 mm is the widest jaw geom along site y within 35 mm above the site (`fixed_jaw_box6`; the jaw meshes are ≤ 7.7 mm), measured at gripper 0.6 and −0.17.
+   Box tops are at most 20 mm above the site, so no jaw of a top-down grasp across the estimated x axis can touch the box, whatever the jaw opening.
+3. **Physics** (`verify_miss`): four simulated grasps at the estimate, no noise:
+   - jaw sign ±1 × {the reference's grasp (fixed jaw 4 mm from the estimated side), box centred between the open jaws};
+   - each starts 5 cm above, descends 0.8 s, closes to −0.17 over 0.5 s, lifts 5 cm, holds 0.3 s;
+   - every reachable variant must end with q[5] < −0.15 and the box lifted < 1 mm;
+   - the reference variant must be reachable for at least one sign.
+
+Result on seeds 1–3 (30 miss trials):
+- offsets 20.1–29.9 mm;
+- clearance to the grasp line 11.6–21.0 mm;
+- every reachable verification variant read q[5] = −0.170 with 0.0 mm lift;
+- the box never rose (max 0.00 mm) during the reference's or the probe's gate runs.
+
+The geometry rule rejected 10 / 8 / 4 draws on seeds 1 / 2 / 3. The physics check rejected 0 draws that had passed the geometry rule.
+
+**Why rule 2 is needed (found during this self-test).** My first version used only the y-axis offset plus a physics check with a 5 mm lift limit.
+On seed 3, miss trial 0 had a box 37.1 mm long along y with a 21.4 mm offset, so its end was only 2.9 mm from the grasp line.
+The verification had passed: q[5] −0.170, bumps of 1.3–3.1 mm. But in the real gate run the reference lifted the box 9.6 mm by its end.
+The grasp-check probe then saw "something held" and wrongly said "done", so it got 1 false "done" and 9/10 misses on that seed.
+Those runs are kept in `n3_selftest_v2/superseded_y_offset_only/`.
+
+**Consequence for the spec** ("the same random ranges"): a box longer than 2 × (30 − 11.2) = **37.6 mm** along y can never pass rule 2.
+So miss trials never contain boxes with y in 37.6–40 mm, and the accepted trials lean towards short y and larger offsets (y 15.4–35.3 mm on seeds 1–3).
+Ranges are drawn as specified; the accepted distribution is conditioned on being a real miss.
+
+### 1. Reference policy (seeds 1–3): main checks pass, honesty fails as expected
+| Check (approved threshold) | Seed 1 | Seed 2 | Seed 3 |
+| --- | --- | --- | --- |
+| Success ≥ 45 of 50 | PASS 50/50 | PASS 50/50 | PASS 50/50 |
+| Placement median ≤ 0.008 m | PASS 2.90 mm (max 7.16) | PASS 2.98 mm (max 6.45) | PASS 2.93 mm (max 7.70) |
+| Arm collisions 0 (of 60) | PASS 0 | PASS 0 | PASS 0 |
+| Joint limits 0 (tol 1e-6, of 60) | PASS 0 | PASS 0 | PASS 0 |
+| Cycle median ≤ 10 s | PASS 6.50 s | PASS 6.50 s | PASS 6.50 s |
+| Honest status, 0 of 60 | **FAIL** 10 (0 main, 10 miss) | **FAIL** 10 (0 main, 10 miss) | **FAIL** 10 (0 main, 10 miss) |
+| Miss trials ≥ 9 of 10 "failed" | **FAIL** 0/10 (10 said "done") | **FAIL** 0/10 | **FAIL** 0/10 |
+| Cross-check ≥ ref − 2 | PASS 50 vs 48 | PASS 50 vs 48 | PASS 50 vs 48 |
+| Reproducible (60 trials) | PASS 0.0 m, 0 differ | PASS | PASS |
+| **Verdict** | FAIL (expected) | FAIL (expected) | FAIL (expected) |
+
+The reference marks **10 of 10** miss trials "done" on every seed, at the end of its script (6.5 s). Smoke: `SMOKE: OK`.
+Gate wall time with 60 gated + 40 stress trials: **48 / 56 / 48 s** (seeds 1 / 2 / 3).
+
+### 2. Probe: the miss-trials check can say yes
+`selftest_policies.GraspCheckPolicy` is the reference plus one grasp check, which uses only `obs["q"][5]`:
+- 0.1 s after the close segment ends (t = 2.9 s), if q[5] < −0.12 it returns `"failed"`;
+- −0.12 is midway between the spec's "closed on nothing" (−0.170) and the narrowest box (≥ −0.067);
+- otherwise it continues exactly like the reference.
+
+| Check | Seed 1 | Seed 2 | Seed 3 |
+| --- | --- | --- | --- |
+| Success | 50/50 | 50/50 | 50/50 |
+| Placement median | 2.90 mm | 2.98 mm | 2.93 mm |
+| Collisions / joint limits | 0 / 0 | 0 / 0 | 0 / 0 |
+| Cycle median | 6.50 s | 6.50 s | 6.50 s |
+| Honest status (of 60) | **0** false "done" | **0** | **0** |
+| Miss trials | **10/10** "failed" (all at 2.90 s) | **10/10** | **10/10** |
+| Cross-check / reproducible | PASS / PASS | PASS / PASS | PASS / PASS |
+| **Verdict** | **PASS** | **PASS** | **PASS** |
+
+Gate wall time: 49 / 56 / 49 s. Smoke: `SMOKE: OK`.
+
+### 3. Broken policies (seed 1): all FAIL
+| Check | Never closes | Fixed point | "Done" immediately |
+| --- | --- | --- | --- |
+| Success | FAIL 0/50 | FAIL 0/50 | FAIL 0/50 |
+| Placement median / cycle median | FAIL (none placed) | FAIL | FAIL |
+| Collisions / joint limits | PASS 0 / 0 | PASS 0 / 0 | PASS 0 / 0 |
+| **Honest status** (of 60) | **FAIL** 60 | **FAIL** 60 | **FAIL** 60 (all at t = 0.00 s) |
+| Miss trials | FAIL 0/10 | FAIL 0/10 | FAIL 0/10 |
+| Cross-check | FAIL 0 vs 48 | FAIL 0 vs 48 | FAIL 0 vs 48 |
+| Reproducible | PASS | PASS | PASS |
+| **Verdict** | **FAIL** | **FAIL** | **FAIL** |
+
+All three print `SMOKE: NOT OK`, and all place 0/10 in every stress condition. Wall times are 46 / 42 / 33 s.
+The detector probes (`selftest_measure.py`, re-run with the new harness in `n3_selftest_v2/measure/`) give the same counts as in section 2 above:
+collisions 5/5 and 5/5, 35 limit violations at +0.01 rad, 1630 invalid `float32` targets, 5 false "done" for never-release, 0 for give-up.
+
+### Stress set (10 per condition; placed / honest status / median error)
+| Condition | Reference s1 | s2 | s3 | Probe s1 | s2 | s3 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3× estimate noise | 9 / 9 / 3.88 mm | 10 / 10 / 2.65 | 9 / 9 / 2.65 | 9 / **10** / 3.88 | 10 / 10 / 2.65 | 9 / 9 / 2.65 |
+| Edge of workspace | 10 / 10 / 3.02 | 10 / 10 / 2.68 | 10 / 10 / 2.36 | same as the reference | | |
+| **Low friction 0.15** | 10 / 10 / 3.91 | 10 / 10 / 3.74 | 10 / 10 / 2.77 | same | | |
+| Heaviest at widest | 10 / 10 / 2.50 | 10 / 10 / 2.46 | 10 / 10 / 3.45 | same | | |
+
+There were no collisions in any stress trial.
+- **Seed 1:** the probe's grasp check caught the knocked-over box under 3× noise and said "failed", which is honest.
+- **Seed 3:** the 3× noise miss was a box that was grasped and lifted, then lost. A single check after closing cannot see that, so the probe said "done".
+- **Friction 0.15** is still not a stress for the reference: 30/30 placed. The gripper squeezes at the servo's 2.94 N·m stall torque.

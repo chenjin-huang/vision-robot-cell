@@ -19,7 +19,9 @@ Policy interface (specs/N3.md):
         status() -> str                   # "running" | "done" | "failed"
 
 act is called every 0.02 s of simulation time; status() right after each act. A trial ends when
-status is not "running" or after 20 s. The last command is then held for 0.5 s and "placed" is judged.
+status is not "running" or after 20 s. The last command is then held for 0.5 s and "placed" is judged
+(a trial that reaches 20 s is never placed). Gate = 50 main trials + 10 miss trials (estimate off by
+0.02-0.03 m; the right answer is "failed") + a 40-trial stress set (reported, not gated).
 """
 from __future__ import annotations
 
@@ -48,14 +50,16 @@ for p in (str(REPO), str(REPO / "src")):
 
 from eval.N3 import scene as S  # noqa: E402
 
-# ---- Gate thresholds: copied from specs/N3.md (PROVISIONAL until CJ confirms after the self-test). ----
+# ---- Gate thresholds: copied from specs/N3.md (APPROVED 2026-12-19, commit 576bfbf). ----
 N_GATE = 50
+N_MISS = 10                         # extra gated miss trials (not in the 50)
+MIN_MISS_FAILED = 9                 # of N_MISS must end with status "failed" before 20 s
 MIN_PLACED = 45                     # of N_GATE
 MEDIAN_PLACE_ERR_M = 0.008          # placed trials
 MAX_COLLISION_TRIALS = 0
 MAX_LIMIT_VIOLATIONS = 0            # returned targets outside the limits (invalid targets counted too)
-MEDIAN_CYCLE_S = 8.0                # placed trials, simulation time
-MAX_FALSE_DONE = 0                  # trials where status() said "done" but the box was not placed
+MEDIAN_CYCLE_S = 10.0               # placed trials, simulation time
+MAX_FALSE_DONE = 0                  # trials where status() said "done" but the box was not placed (all 60)
 CROSSCHECK_MARGIN = 2               # successes >= reference successes - 2
 REPRO_TOL_M = 1.0e-9
 # smoke
@@ -68,7 +72,7 @@ STRESS_KINDS = {
     #  kind                  make_trial kwargs
     "estimate_noise_3x": dict(est_scale=3.0),
     "edge_of_workspace": dict(edge=True),
-    "low_friction_0.3": dict(friction=0.3),
+    "low_friction_0.15": dict(friction=0.15),
     "heaviest_widest": dict(mass=S.MASS_RANGE[1], width=S.WIDTH_RANGE[1]),
 }
 REFERENCE = "eval.N3.reference_scripted:ReferenceScriptedPolicy"
@@ -86,6 +90,17 @@ def trial_seq(seed: int, set_id: int, i: int):
 def main_trials(scene, seed: int, n: int):
     for i in range(n):
         yield S.make_trial(scene, trial_seq(seed, 0, i), "main", i)
+
+
+def miss_trials(scene, seed: int, n: int):
+    for i in range(n):
+        yield S.make_miss_trial(scene, trial_seq(seed, len(STRESS_KINDS) + 1, i), i)
+
+
+def gated_trials(scene, seed: int):
+    """The 50 main trials, then the 10 miss trials (the order the policy sees them)."""
+    yield from main_trials(scene, seed, N_GATE)
+    yield from miss_trials(scene, seed, N_MISS)
 
 
 def smoke_trials(scene):
@@ -123,7 +138,7 @@ def run(scene, policy, tp) -> dict:
 
 
 def row_of(tp, role: str, r: dict) -> dict:
-    return {"set": "main" if tp.kind == "main" else ("smoke" if tp.kind == "smoke" else "stress"),
+    return {"set": tp.kind if tp.kind in ("main", "miss", "smoke") else "stress",
             "kind": tp.kind, "trial": tp.index, "role": role,
             "width_mm": round(tp.size[0] * 1e3, 3), "length_mm": round(tp.size[1] * 1e3, 3),
             "height_mm": round(tp.size[2] * 1e3, 3), "mass_kg": round(tp.mass, 5), "friction": round(tp.friction, 4),
@@ -133,6 +148,12 @@ def row_of(tp, role: str, r: dict) -> dict:
             "target_x": round(float(tp.target[0]), 5), "target_y": round(float(tp.target[1]), 5),
             "start_to_target_m": round(float(np.linalg.norm(tp.target[:2] - tp.box_pos[:2])), 5),
             "est_pos_err_mm": round(tp.est_pos_err * 1e3, 4), "est_yaw_err_deg": round(tp.est_yaw_err_deg, 4),
+            "miss_offset_mm": round(tp.miss_offset * 1e3, 3) if tp.kind == "miss" else "",
+            "miss_draws": tp.miss_attempts if tp.kind == "miss" else "",
+            "miss_rejected_by_check": tp.miss_rejected_by_check if tp.kind == "miss" else "",
+            "miss_rejected_by_geometry": tp.miss_rejected_by_geometry if tp.kind == "miss" else "",
+            "miss_clearance_mm": round(tp.miss_clearance * 1e3, 3) if tp.kind == "miss" else "",
+            "miss_check": tp.miss_check,
             "placed": r["placed"], "place_err_mm": round(r["place_err_m"] * 1e3, 4) if np.isfinite(r["place_err_m"]) else "",
             "tilt_deg": round(r["tilt_deg"], 3) if np.isfinite(r["tilt_deg"]) else "",
             "on_table": r["on_table"], "touching_arm": r["touching_arm"],
@@ -161,6 +182,7 @@ def summarize(results: list[dict]) -> dict:
             "status_counts": st, "status_running_at_20s": st["running"],
             "false_done": false_done, "false_failed": false_failed,
             "honest_rate": (n - false_done - false_failed) / n if n else float("nan"),
+            "failed_before_limit": st["failed"],
             "errors": sorted({r["error"] for r in results if r["error"]})[:5]}
 
 
@@ -192,7 +214,7 @@ def main() -> int:
 
     if args.mode == "_repro":
         pol = new_policy(cls, scene)
-        out = [outcome(run(scene, pol, tp)) for tp in main_trials(scene, args.seed, N_GATE)]
+        out = [outcome(run(scene, pol, tp)) for tp in gated_trials(scene, args.seed)]
         print(json.dumps(out))
         return 0
 
@@ -228,7 +250,7 @@ def main() -> int:
     pol = new_policy(cls, scene)
     ref = new_policy(load_policy_class(REFERENCE), scene)
 
-    rows, res_main, res_ref = [], [], []
+    rows, res_main, res_ref, res_miss, res_ref_miss = [], [], [], [], []
     res_stress = {k: [] for k in STRESS_KINDS}
     res_ref_stress = {k: [] for k in STRESS_KINDS}
     for tp in main_trials(scene, seed, N_GATE):
@@ -237,6 +259,13 @@ def main() -> int:
         rows.append(row_of(tp, "policy", r))
         rr = run(scene, ref, tp)
         res_ref.append(rr)
+        rows.append(row_of(tp, "reference", rr))
+    for tp in miss_trials(scene, seed, N_MISS):
+        r = run(scene, pol, tp)
+        res_miss.append(r)
+        rows.append(row_of(tp, "policy", r))
+        rr = run(scene, ref, tp)
+        res_ref_miss.append(rr)
         rows.append(row_of(tp, "reference", rr))
     for tp in stress_trials(scene, seed):
         r = run(scene, pol, tp)
@@ -248,8 +277,12 @@ def main() -> int:
 
     s = summarize(res_main)
     rs = summarize(res_ref)
+    sm = summarize(res_miss)
+    rsm = summarize(res_ref_miss)
+    sg = summarize(res_main + res_miss)      # all 60 gated trials
+    rsg = summarize(res_ref + res_ref_miss)
     repro = fresh_process_run(args, seed)
-    first = [outcome(r) for r in res_main]
+    first = [outcome(r) for r in res_main + res_miss]
     repro_ok = len(repro) == len(first)
     diffs, mismatched = [], []
     for i, (a, b) in enumerate(zip(first, repro)):
@@ -263,23 +296,30 @@ def main() -> int:
     repro_diff = max(diffs) if diffs else 0.0
     repro_ok &= not mismatched and repro_diff <= REPRO_TOL_M
 
-    n_bad_targets = s["limit_violations"] + s["invalid_targets"]
+    n_bad_targets = sg["limit_violations"] + sg["invalid_targets"]
     cross_limit = rs["n_placed"] - CROSSCHECK_MARGIN
     checks = {
         "success_ge_45_of_50": (s["n_placed"] >= MIN_PLACED, f"{s['n_placed']} of {N_GATE} placed"),
         "placement_error_median_le_8mm": (bool(s["place_err_median_m"] <= MEDIAN_PLACE_ERR_M),
                                           f"{fmt_mm(s['place_err_median_m'])} (max {fmt_mm(s['place_err_max_m'])})"),
-        "arm_collisions_0": (s["collision_trials"] <= MAX_COLLISION_TRIALS, f"{s['collision_trials']} trials"),
+        "arm_collisions_0": (sg["collision_trials"] <= MAX_COLLISION_TRIALS,
+                             f"{sg['collision_trials']} of 60 trials ({s['collision_trials']} main, {sm['collision_trials']} miss)"),
         "joint_limits_0": (n_bad_targets <= MAX_LIMIT_VIOLATIONS,
-                           f"{s['limit_violations']} targets outside the limits, {s['invalid_targets']} invalid"),
-        "cycle_time_median_le_8s": (bool(s["cycle_median_s"] <= MEDIAN_CYCLE_S),
-                                    f"{s['cycle_median_s']:.2f} s (max {s['cycle_max_s']:.2f} s)"),
-        "honest_status_0_false_done": (s["false_done"] <= MAX_FALSE_DONE,
-                                       f"{s['false_done']} trials said done but not placed"),
+                           f"{sg['limit_violations']} targets outside the limits (tol {S.LIMIT_TOL:g} rad), "
+                           f"{sg['invalid_targets']} invalid, over 60 trials"),
+        "cycle_time_median_le_10s": (bool(s["cycle_median_s"] <= MEDIAN_CYCLE_S),
+                                     f"{s['cycle_median_s']:.2f} s (max {s['cycle_max_s']:.2f} s)"),
+        "honest_status_0_false_done_of_60": (sg["false_done"] <= MAX_FALSE_DONE,
+                                             f"{sg['false_done']} of 60 trials said done but not placed "
+                                             f"({s['false_done']} main, {sm['false_done']} miss)"),
+        "miss_trials_ge_9_of_10_failed": (sm["failed_before_limit"] >= MIN_MISS_FAILED,
+                                          f"{sm['failed_before_limit']} of {N_MISS} said failed "
+                                          f"({sm['false_done']} said done, {sm['status_running_at_20s']} timed out, "
+                                          f"{sm['status_counts']['error']} errors)"),
         "crosscheck_ge_reference_minus_2": (s["n_placed"] >= cross_limit,
                                             f"{s['n_placed']} vs reference {rs['n_placed']} (limit {cross_limit})"),
         "reproducible": (bool(repro_ok), f"max placement-error difference {repro_diff:.2e} m across fresh processes, "
-                                         f"{len(set(mismatched))} trials with a different outcome"),
+                                         f"{len(set(mismatched))} of 60 trials with a different outcome"),
     }
     verdict = "PASS" if all(v[0] for v in checks.values()) else "FAIL"
     stress = {k: summarize(v) for k, v in res_stress.items()}
@@ -290,7 +330,8 @@ def main() -> int:
         "milestone": "N3", "run_id": run_id, "seed": seed, "policy": args.policy, "reference": REFERENCE,
         "verdict": verdict,
         "checks": {k: {"pass": bool(v[0]), "value": v[1]} for k, v in checks.items()},
-        "main": s, "reference_main": rs,
+        "main": s, "reference_main": rs, "miss": sm, "reference_miss": rsm,
+        "gated_60": sg, "reference_gated_60": rsg,
         "stress_reported_not_gated": stress, "reference_stress": ref_stress,
         "repro_max_diff_m": repro_diff, "repro_mismatched_trials": sorted(set(mismatched)),
         "gate_wall_time_s": wall,
@@ -305,7 +346,10 @@ def main() -> int:
                   "friction_range": S.FRICTION_RANGE, "radius_range_m": S.R_RANGE,
                   "azimuth_range_rad": S.AZ_RANGE, "min_target_dist_m": S.MIN_TARGET_DIST,
                   "home_q": S.HOME_Q.tolist(), "limit_tol_rad": S.LIMIT_TOL,
-                  "n_stress_per_kind": N_STRESS_PER_KIND,
+                  "n_stress_per_kind": N_STRESS_PER_KIND, "n_miss": N_MISS,
+                  "miss_offset_range_m": S.MISS_OFFSET_RANGE, "miss_offset_direction": "along the box's own y axis, random sign",
+                  "miss_verify_q5_max_rad": S.MISS_Q5_MAX, "miss_verify_lift_max_m": S.MISS_LIFT_MAX,
+                  "miss_jaw_half_width_m": S.MISS_JAW_HALF_WIDTH, "miss_margin_m": S.MISS_MARGIN,
                   "base_frame": "body base", "gripper_frame": "site gripperframe"},
     }
     (out_dir / "results.json").write_text(json.dumps(results, indent=2))
@@ -318,12 +362,15 @@ def main() -> int:
              f"Policy `{args.policy}`, seed {seed}, MuJoCo {mujoco.__version__}. Gate wall time {wall:.0f} s.", "",
              "| Check | Result | Value |", "| --- | --- | --- |"]
     lines += [f"| {k} | {'PASS' if v[0] else 'FAIL'} | {v[1]} |" for k, v in checks.items()]
-    lines += ["", f"Status counts (policy): {s['status_counts']}; false \"failed\" (said failed but placed): {s['false_failed']}.",
-              "", "## Reference policy on the same 50 trials", "",
-              "| Placed | Placement median | Cycle median | Collision trials | Bad targets | False done |",
-              "| --- | --- | --- | --- | --- | --- |",
-              f"| {rs['n_placed']}/{rs['n_trials']} | {fmt_mm(rs['place_err_median_m'])} | {rs['cycle_median_s']:.2f} s | "
-              f"{rs['collision_trials']} | {rs['limit_violations'] + rs['invalid_targets']} | {rs['false_done']} |",
+    lines += ["", f"Status counts (policy): main {s['status_counts']}, miss {sm['status_counts']}; "
+                  f"false \"failed\" on main (said failed but placed): {s['false_failed']}.",
+              "", "## Reference policy on the same trials", "",
+              "| Set | Placed | Placement median | Cycle median | Collision trials | Bad targets | False done | Said failed |",
+              "| --- | --- | --- | --- | --- | --- | --- | --- |",
+              f"| main 50 | {rs['n_placed']}/{rs['n_trials']} | {fmt_mm(rs['place_err_median_m'])} | {rs['cycle_median_s']:.2f} s | "
+              f"{rs['collision_trials']} | {rs['limit_violations'] + rs['invalid_targets']} | {rs['false_done']} | {rs['failed_before_limit']} |",
+              f"| miss 10 | {rsm['n_placed']}/{rsm['n_trials']} | {fmt_mm(rsm['place_err_median_m'])} | n/a | "
+              f"{rsm['collision_trials']} | {rsm['limit_violations'] + rsm['invalid_targets']} | {rsm['false_done']} | {rsm['failed_before_limit']} |",
               "", "## Stress set (reported, not gated)", "",
               f"{N_STRESS_PER_KIND} trials per condition. Honest = no false \"done\" and no false \"failed\".", "",
               "| Condition | Who | Placed | Honest status | False done | Placement median | Collision trials |",
@@ -333,7 +380,7 @@ def main() -> int:
             lines.append(f"| {k} | {who} | {r['n_placed']}/{r['n_trials']} | "
                          f"{round(r['honest_rate'] * r['n_trials'])}/{r['n_trials']} | {r['false_done']} | "
                          f"{fmt_mm(r['place_err_median_m'])} | {r['collision_trials']} |")
-    lines += ["", "Per-trial numbers: `trials.csv` (role `policy` and `reference`)."]
+    lines += ["", "Per-trial numbers: `trials.csv` (role `policy` and `reference`; column `set` = main / miss / stress)."]
     (out_dir / "report.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
     print(f"\nWritten to {out_dir}")

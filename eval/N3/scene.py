@@ -73,7 +73,16 @@ GRASP_MIN_Z = 0.010               # m, lowest site height (fingertips are ~6 mm 
 LIFT_DZ = 0.05                    # m, pre-grasp / lift height above the grasp height
 REACH_POS_TOL = 1e-4              # m
 REACH_ROT_TOL_DEG = 0.5
-LIMIT_TOL = 1e-9                  # rad; a target counts as outside the limits beyond this (float rounding only)
+LIMIT_TOL = 1e-6                  # rad; a target counts as outside the limits beyond this (specs/N3.md, decision 8)
+
+# Miss trials (specs/N3.md, decision 5): the estimate is off by 0.02-0.03 m in position, so a grasp at it misses.
+MISS_OFFSET_RANGE = (0.02, 0.03)  # m, horizontal, along the box's own y axis (along the jaws, not across the grip)
+MISS_Q5_MAX = -0.15               # rad; a verification grasp "closed on nothing" if q[5] stays below this
+MISS_LIFT_MAX = 0.001             # m; ... and the box rose less than this during the verification lift
+MISS_JAW_HALF_WIDTH = 0.0092      # m, widest jaw geom along site y within 35 mm above the site (fixed_jaw_box6),
+                                  # measured at gripper 0.6 and -0.17; box tops are at most 20 mm above the site
+MISS_MARGIN = 0.002               # m, extra clearance between the true box and that jaw strip
+MISS_OPEN_GAP = 0.059             # m, fingertip gap at the home opening (centred-grasp verification variant)
 
 
 # ---------------------------------------------------------------- small SE(3) helpers
@@ -148,15 +157,18 @@ def ik6(model: mujoco.MjModel, p_t: np.ndarray, R_t: np.ndarray, q_seeds: list[n
     return best
 
 
-def grasp_frame(center_xy: np.ndarray, yaw: float, width: float, z_site: float, sign: float) -> np.ndarray:
-    """Top-down grasp: site x = -z_world, site z = sign * box x axis; the box side sits
-    JAW_CLEARANCE from the fixed jaw. Returns T_base_site."""
+def grasp_frame(center_xy: np.ndarray, yaw: float, width: float, z_site: float, sign: float,
+                box_in_site_z: float | None = None) -> np.ndarray:
+    """Top-down grasp: site x = -z_world, site z = sign * box x axis; by default the box side sits
+    JAW_CLEARANCE from the fixed jaw (box_in_site_z overrides where the box centre sits along site z).
+    Returns T_base_site."""
     u = np.array([np.cos(yaw), np.sin(yaw), 0.0]) * sign
     x = np.array([0.0, 0.0, -1.0])
     z = u
     y = np.cross(z, x)
     R = np.column_stack([x, y, z])
-    box_in_site_z = FIXED_JAW_TIP_Z + JAW_CLEARANCE + width / 2.0  # box centre along site z
+    if box_in_site_z is None:
+        box_in_site_z = FIXED_JAW_TIP_Z + JAW_CLEARANCE + width / 2.0  # box centre along site z
     p = np.array([center_xy[0], center_xy[1], z_site]) - box_in_site_z * z
     return make_T(R, p)
 
@@ -207,6 +219,12 @@ class TrialParams:
     est_yaw_err_deg: float = 0.0
     box_r: float = 0.0
     r_max: float = float("nan")       # only for the edge-of-workspace set
+    miss_offset: float = 0.0          # m, only for miss trials: |estimate - true| horizontally (along box y)
+    miss_check: str = ""              # verification summary for miss trials
+    miss_attempts: int = 0
+    miss_rejected_by_check: int = 0   # draws that were reachable but failed verify_miss (redrawn)
+    miss_rejected_by_geometry: int = 0  # draws whose true box came within the jaw strip (redrawn)
+    miss_clearance: float = float("nan")  # m, true box footprint to the grasp line of the estimate, minus nothing
 
     def task(self) -> dict:
         return {"T_base_object_est": self.T_est.copy(), "object_size": self.size.copy(),
@@ -408,6 +426,117 @@ def make_trial(scene: Scene, seed_seq, kind: str, index: int, *, est_scale: floa
                        box_r=float(np.linalg.norm(xy)), r_max=r_max)
 
 
+def verify_miss(scene: "Scene", tp: TrialParams) -> tuple[bool, str]:
+    """Physically checks that top-down grasps at the *estimate* close on nothing.
+
+    Four variants: jaw sign +/-1 x {reference grasp (fixed jaw 4 mm from the estimated box side),
+    box centred between the open jaws}. Each: arm placed 5 cm above the grasp pose with the gripper
+    open (0.6), descend 0.8 s, close to -0.17 over 0.5 s, lift 5 cm over 0.7 s, hold 0.3 s; no noise.
+    Miss = q[5] < MISS_Q5_MAX and the box rose < MISS_LIFT_MAX. Variants whose pose is not reachable
+    are skipped; the reference variant must be reachable for at least one sign."""
+    T = tp.T_est
+    yaw = float(np.arctan2(T[1, 0], T[0, 0]))
+    w, h = tp.size[0], tp.size[2]
+    zg = grasp_height(h)
+    m = scene.compile(tp)
+    notes, n_ref = [], 0
+    for sign in (1.0, -1.0):
+        for variant, bz in (("ref", None), ("centred", FIXED_JAW_TIP_Z + MISS_OPEN_GAP / 2.0)):
+            Tg = grasp_frame(T[:2, 3], yaw, w, zg, sign, bz)
+            Tp = Tg.copy()
+            Tp[2, 3] += LIFT_DZ
+            qp, e1, r1 = ik6(m, Tp[:3, 3], Tp[:3, :3], [vrc_ik.solve(m, Tp[:3, 3], Tp[:3, 0], HOME_Q[:5]), HOME_Q[:5]])
+            qg, e2, r2 = ik6(m, Tg[:3, 3], Tg[:3, :3], [qp])
+            if max(e1, e2) > REACH_POS_TOL or max(r1, r2) > REACH_ROT_TOL_DEG:
+                notes.append(f"{variant}{'+' if sign > 0 else '-'}:unreachable")
+                continue
+            n_ref += variant == "ref"
+            d = mujoco.MjData(m)
+            d.qpos[scene.qadr] = np.r_[qp, 0.6]
+            d.ctrl[scene.act_ids] = np.r_[qp, 0.6]
+            mujoco.mj_forward(m, d)
+            z0 = d.xpos[scene.box_body][2]
+            zmax = z0
+
+            def seg(qa, qb, ga, gb, dur):
+                nonlocal zmax
+                n = int(round(dur / scene.timestep))
+                for i in range(n):
+                    a = (i + 1) / n
+                    a = a * a * a * (10 - 15 * a + 6 * a * a)
+                    d.ctrl[scene.act_ids] = np.r_[(1 - a) * qa + a * qb, (1 - a) * ga + a * gb]
+                    mujoco.mj_step(m, d)
+                    zmax = max(zmax, d.xpos[scene.box_body][2])
+
+            seg(qp, qp, 0.6, 0.6, 0.2)
+            seg(qp, qg, 0.6, 0.6, 0.8)
+            seg(qg, qg, 0.6, -0.17, 0.5)
+            seg(qg, qp, -0.17, -0.17, 0.7)
+            seg(qp, qp, -0.17, -0.17, 0.3)
+            q5 = float(d.qpos[scene.qadr[5]])
+            lift = float(zmax - z0)
+            ok = q5 < MISS_Q5_MAX and lift < MISS_LIFT_MAX
+            notes.append(f"{variant}{'+' if sign > 0 else '-'}:q5={q5:.3f},lift={lift * 1e3:.1f}mm")
+            if not ok:
+                return False, " ".join(notes)
+    return n_ref > 0, " ".join(notes)
+
+
+def make_miss_trial(scene: "Scene", seed_seq, index: int, max_attempts: int = 200) -> TrialParams:
+    """Same random ranges as the main set; the estimate is moved 0.02-0.03 m along the box's own y axis
+    (random sign) on top of the usual z and yaw noise. Both the true box and the estimated box must have
+    a reachable grasp; the target must be reachable. Two guarantees, else the whole trial is drawn again
+    (the counts are recorded):
+      1. geometry: the true box footprint is >= MISS_JAW_HALF_WIDTH + MISS_MARGIN from the grasp line of the
+         estimate (all four corners on one side), so no jaw of a top-down grasp across the estimated x axis
+         can reach it;
+      2. physics: verify_miss closes on nothing in every reachable variant.
+    Consequence: a box longer than 2 * (0.03 - 0.0112) = 0.0376 m along y can never be a miss trial."""
+    rng = np.random.default_rng(list(seed_seq) + [0])
+    rejected, rejected_geo = 0, 0
+    for attempt in range(1, max_attempts + 1):
+        size = np.array([rng.uniform(*WIDTH_RANGE), rng.uniform(*SIDE_RANGE), rng.uniform(*SIDE_RANGE)])
+        mass, mu = rng.uniform(*MASS_RANGE), rng.uniform(*FRICTION_RANGE)
+        yaw = rng.uniform(*YAW_RANGE)
+        xy, r, _ = _uniform_xy(rng)
+        dist = rng.uniform(*MISS_OFFSET_RANGE)
+        side = 1.0 if rng.uniform() < 0.5 else -1.0
+        dyaw = np.radians(rng.normal(0.0, EST_YAW_SIGMA_DEG))
+        dz = rng.normal(0.0, EST_POS_SIGMA)
+        txy, _, _ = _uniform_xy(rng)
+        vy = np.array([-np.sin(yaw), np.cos(yaw)])
+        est_xy = xy + side * dist * vy
+        if not (scene.grasp_ok(xy, yaw, size[0], size[2]) and scene.grasp_ok(est_xy, yaw + dyaw, size[0], size[2])):
+            continue
+        if np.linalg.norm(txy - xy) < MIN_TARGET_DIST or not scene.place_ok(txy, size[2]):
+            continue
+        # Geometric guarantee: the true box footprint lies entirely on one side of the strip the jaws sweep
+        # for a top-down grasp at the estimate (grip across the estimated x axis), with MISS_MARGIN to spare.
+        ex_t = np.array([np.cos(yaw), np.sin(yaw)])
+        ey_t = np.array([-np.sin(yaw), np.cos(yaw)])
+        ey_e = np.array([-np.sin(yaw + dyaw), np.cos(yaw + dyaw)])
+        corners = [xy + a * size[0] / 2 * ex_t + b * size[1] / 2 * ey_t for a in (-1, 1) for b in (-1, 1)]
+        ys = np.array([(c - est_xy) @ ey_e for c in corners])
+        clearance = float(np.min(np.abs(ys))) if (np.all(ys > 0) or np.all(ys < 0)) else -1.0
+        if clearance < MISS_JAW_HALF_WIDTH + MISS_MARGIN:
+            rejected_geo += 1
+            continue
+        box_pos = np.array([xy[0], xy[1], TABLE_TOP_Z + size[2] / 2.0])
+        T_est = make_T(rot_z(yaw + dyaw), np.array([est_xy[0], est_xy[1], box_pos[2] + dz]))
+        tp = TrialParams(kind="miss", index=index, size=size, mass=mass, friction=mu, box_pos=box_pos, box_yaw=yaw,
+                         target=np.array([txy[0], txy[1], TABLE_TOP_Z]), T_est=T_est,
+                         joint_sigma_deg=JOINT_SIGMA_DEG, noise_seed=list(seed_seq) + [1],
+                         est_pos_err=float(dist), est_yaw_err_deg=float(np.degrees(dyaw)), box_r=float(r),
+                         miss_offset=float(dist))
+        ok, note = verify_miss(scene, tp)
+        if ok:
+            tp.miss_check, tp.miss_attempts, tp.miss_rejected_by_check = note, attempt, rejected
+            tp.miss_rejected_by_geometry, tp.miss_clearance = rejected_geo, clearance
+            return tp
+        rejected += 1
+    raise RuntimeError(f"no verified miss trial for miss#{index}")
+
+
 # ---------------------------------------------------------------- running one trial
 @dataclass
 class TrialResult:
@@ -418,7 +547,7 @@ class TrialResult:
     box_speed: float = float("nan")
     touching_arm: bool = False
     status: str = "running"                  # final status(): done / failed / running (= timeout) / error
-    t_end: float = TRIAL_T                   # sim time of the status change (TRIAL_T on timeout)
+    t_end: float = TRIAL_T                   # sim time of the status change (TRIAL_T on timeout; never "placed")
     collision: bool = False
     collision_first: str = ""
     collision_steps: int = 0
@@ -543,5 +672,6 @@ def run_trial(scene: Scene, policy, tp: TrialParams, frame_cb=None) -> TrialResu
                 touching = True
     res.on_table, res.touching_arm = on_table, touching
     res.placed = bool(res.place_err_m <= PLACE_TOL and on_table and not touching
-                      and res.tilt_deg < MAX_TILT_DEG and res.box_speed < REST_SPEED)
+                      and res.tilt_deg < MAX_TILT_DEG and res.box_speed < REST_SPEED
+                      and res.status != "running")   # a trial that reaches the 20 s limit is not placed
     return res
