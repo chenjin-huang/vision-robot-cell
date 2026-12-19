@@ -133,4 +133,4 @@
 ## 本系列先前的文章
 - N3：[A pick-and-place robot that knows when it missed](https://medium.com/@cjhuanglab/a-pick-and-place-robot-that-knows-when-it-missed-fd7ec8445d62)（英文）
 - N2：[A hand-eye calibration that can't say "I don't know"](https://medium.com/@cjhuanglab/a-hand-eye-calibration-that-cant-say-i-don-t-know-7044297954c6)（英文）
-<!-- N1 的 Medium 連結：repo 中尚無，發布前補上。 -->
+- N1：[Letting an AI agent team write robot code without grading its own homework](https://medium.com/@cjhuanglab/letting-an-ai-agent-team-write-robot-code-without-grading-its-own-homework-d87f7d0fb6c6)（英文）

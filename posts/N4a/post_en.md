@@ -133,4 +133,4 @@ Results: `results/N4a/20261219T092445Z_seed2580812158/`
 ## Previous posts in this series
 - N3: [A pick-and-place robot that knows when it missed](https://medium.com/@cjhuanglab/a-pick-and-place-robot-that-knows-when-it-missed-fd7ec8445d62)
 - N2: [A hand-eye calibration that can't say "I don't know"](https://medium.com/@cjhuanglab/a-hand-eye-calibration-that-cant-say-i-don-t-know-7044297954c6)
-<!-- N1 Medium link: not in the repo yet; add before publishing. -->
+- N1: [Letting an AI agent team write robot code without grading its own homework](https://medium.com/@cjhuanglab/letting-an-ai-agent-team-write-robot-code-without-grading-its-own-homework-d87f7d0fb6c6)

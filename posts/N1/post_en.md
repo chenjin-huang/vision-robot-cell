@@ -1,4 +1,5 @@
-<!-- Published 2026-12-16. Every number comes from results/N1/20261216T021544Z_seed1014274369/. Solver commit a9c24fe (report.md names it 4d4a3c8, its ID before the history rewrite). -->
+<!-- Published 2026-12-16 on Medium: https://medium.com/@cjhuanglab/letting-an-ai-agent-team-write-robot-code-without-grading-its-own-homework-d87f7d0fb6c6
+     Every number comes from results/N1/20261216T021544Z_seed1014274369/. Solver commit a9c24fe (report.md names it 4d4a3c8, its ID before the history rewrite). -->
 
 # N1: an IK solver for the SO-101 arm solved 100 of 100 targets
 
