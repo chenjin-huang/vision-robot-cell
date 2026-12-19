@@ -35,7 +35,7 @@ Status values: `todo` · `doing` · `submitted` · `pass` · `fail` · `blocked 
 | N3-1b | Harness update for the approved spec (miss trials, 10 s, 1e-6 rad, friction 0.15); self-test re-run | evaluator | pass | — | `27a04b9` (not pushed). Results as expected (reference fails only honesty/miss, 10/10 false done; grasp-check probe 10/10 failed, 0 false done; broken policies FAIL). Miss-trial box cap 37.6 mm accepted by CJ (spec amendment `8a71fd8`, Decisions 11–13). Evaluator ~295k subagent tokens for N3-1 + N3-1b |
 | N3-2 | Pick-and-place policy (`src/vrc/pickplace.py`, `NOTES_N3.md`) | builder-sim | pass | 1 | `b9de379`; gate PASS loop 1 (of max 2). Builder did not read `eval/N3/`. Builder ~111k tokens |
 | N3-3 | Full gate run | evaluator | pass | 1 | PASS 9/9, `results/N3/20261218T225136Z_seed2063777319/` (`b451543`); evaluator ~29k tokens |
-| N3-4 | Draft README section and posts (EN + 繁中, LinkedIn, social) | orchestrator → CJ | in review | — | Committed locally `d271582`, not published |
+| N3-4 | README section and posts (EN + 繁中, LinkedIn, social) | orchestrator → CJ | pass | — | Reviewed by CJ; published on Medium 2026-12-19; README results section merged; wide GIF added to long posts. Posting to social media is CJ's |
 | N3-5 | Miss-trial clip `posts/N3/media/n3_miss_trial.mp4` (blind script vs our policy, live status) | evaluator (trajectory export) → builder-sim (render) | pass | 2 | Export `c396ddb` (gate miss trial 4, matches trials.csv); render `070296b`, fix round `63e201e` (low close camera for the miss, badges bottom-right clear of the action): 13.8 s, 1080×1920, H.264, 2.19 MB, slowed 1.5× (tagged). Approved by CJ, no more changes. Evaluator ~72k + builder ~128k tokens |
 
 ## Team metrics (fill per milestone)

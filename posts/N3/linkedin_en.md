@@ -1,4 +1,4 @@
-<!-- DRAFT for CJ's review. Do not publish.
+<!-- Ready to post; links to the Medium article published 2026-12-19: https://medium.com/@cjhuanglab/a-pick-and-place-robot-that-knows-when-it-missed-fd7ec8445d62
      Numbers from results/N3/20261218T225136Z_seed2063777319/. -->
 
 Milestone 3 of my vision-guided robot cell: pick and place in simulation. It passed every check, but on the normal trials you can't tell it apart from a script that checks nothing.

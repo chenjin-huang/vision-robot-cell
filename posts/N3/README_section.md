@@ -1,4 +1,5 @@
-<!-- DRAFT for CJ's review. Not applied to README.md yet.
+<!-- Published 2026-12-19 on Medium: https://medium.com/@cjhuanglab/a-pick-and-place-robot-that-knows-when-it-missed-fd7ec8445d62
+     Applied to README.md.
      Source of every number: results/N3/20261218T225136Z_seed2063777319/ (results.json, report.md, trials.csv). -->
 
 <!-- 1) Replace the N3 row in the Status table with: -->

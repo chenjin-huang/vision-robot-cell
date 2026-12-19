@@ -1,4 +1,4 @@
-<!-- DRAFT for CJ's review. Do not publish.
+<!-- Published 2026-12-19 on Medium: https://medium.com/@cjhuanglab/a-pick-and-place-robot-that-knows-when-it-missed-fd7ec8445d62
      Every number comes from results/N3/20261218T225136Z_seed2063777319/ (results.json, report.md, trials.csv),
      except thresholds and the 0.0376 m miss-trial cap, which come from specs/N3.md. Policy commit b9de379. -->
 
@@ -25,6 +25,9 @@ On the 50 normal trials both placed every box. The reference was even faster, be
 Only the 10 miss trials separate them. In those, the estimated box pose is 20–30 mm off along the box, so a grasp at the estimate closes on nothing.
 The reference lifted an empty gripper, moved it to the target, opened it and said "done", 10 times out of 10.
 Our policy said "failed" on all 10, each time at 3.32 s, right after closing the gripper.
+
+![One of the gate's miss trials: blind script vs our policy](media/n3_miss_trial_wide.gif)
+*One of the gate's miss trials, replayed in slow motion: the blind script carries an empty gripper to the target and says "done"; our policy says "failed" right after closing.*
 
 It can tell because the gripper joint stops where it meets resistance. Closed on nothing, the joint goes all the way to its command; closed on a box, it stops early, and how early depends on the box's width.
 The policy reads that one number after closing and compares it with what the box's width predicts.
