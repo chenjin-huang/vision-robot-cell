@@ -1,4 +1,4 @@
-<!-- Ready to post; links to the Medium article published 2026-12-19: https://medium.com/@cjhuanglab/a-pick-and-place-robot-that-knows-when-it-missed-fd7ec8445d62
+<!-- Posted 2026-12-19; links to the Medium article published 2026-12-19: https://medium.com/@cjhuanglab/a-pick-and-place-robot-that-knows-when-it-missed-fd7ec8445d62
      Facebook／Threads 短文。
      數字來自 results/N3/20261218T225136Z_seed2063777319/。 -->
 
