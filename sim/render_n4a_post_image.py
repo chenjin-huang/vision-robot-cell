@@ -81,8 +81,8 @@ def box_panel(trial):
     s = PANEL_W / W
     panel = img.resize((PANEL_W, PANEL_H), Image.LANCZOS)
     d = ImageDraw.Draw(panel, "RGBA")
-    poly(d, uv_t * s, TRUE_COL, 1)
-    poly(d, uv_e * s, EST_COL, 1)
+    poly(d, uv_e * s, EST_COL, 2)
+    poly(d, uv_t * s, TRUE_COL, 1, dashed=True, dash=3, gap=2)  # true on top, thinner
 
     # Inset: nearest-neighbour 4x crop of the full-res image around the box.
     c = np.vstack([uv_t, uv_e]).mean(axis=0)
@@ -145,12 +145,10 @@ def main():
     dc.line([(x, y + 13), (x + 34, y + 13)], fill=EST_COL, width=4)
     dc.text((x + 42, y), "located / 定位結果", font=f_cap, fill=(20, 20, 20))
     x2 = x + 42 + dc.textlength("located / 定位結果", font=f_cap) + 26
-    poly(dc, [(x2, y + 13), (x2 + 34, y + 13)], (200, 170, 0), 3, dashed=True, dash=7, gap=4)
+    poly(dc, [(x2, y + 13), (x2 + 34, y + 13)], (200, 170, 0), 2, dashed=True, dash=7, gap=4)
     dc.text((x2 + 42, y), "true / 真實位置", font=f_cap, fill=(20, 20, 20))
     err = f"error / 誤差: {box['pos_err_mm']:.2f} mm, {box['yaw_err_deg']:.2f}°   (inset {INSET_ZOOM}× / 放大 {INSET_ZOOM} 倍)"
     dc.text((x, y + 26), err, font=f_cap, fill=(20, 20, 20))
-    note = "Locator returned nothing / 定位器未回報任何盒子"
-    dc.text((PANEL_W + 14, y + 13), note, font=f_cap, fill=(20, 20, 20))
 
     canvas.save(OUT, format="PNG")
     print(OUT, canvas.size)
