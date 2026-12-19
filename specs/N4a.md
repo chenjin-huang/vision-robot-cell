@@ -1,6 +1,6 @@
 # N4a spec — Find the box with the camera (simulation)
 
-**Status: APPROVED (2026-12-19), with the changes after the evaluator's self-test (Decisions 4–11). The evaluator updates the harness and re-runs its self-test before the builder starts.**
+**Status: APPROVED (2026-12-19), with the changes after the evaluator's self-test (Decisions 4–12). The evaluator updates the harness and re-runs its self-test before the builder starts.**
 After approval this file is frozen; changes need a new approval.
 
 ## Goal
