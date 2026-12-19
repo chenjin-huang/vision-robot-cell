@@ -14,7 +14,8 @@ that an independent evaluator checks before anything is published.
 | N1 | Frames and kinematics (sim) / 座標系與運動學（模擬） | IK accuracy, limits, speed | **PASS** (1 loop) |
 | N2 | Hand-eye calibration / 手眼校正 | error vs ground truth | **PASS** (1 loop) |
 | N3 | Sim pick-and-place / 模擬夾取放置 | success over 50 trials + honest status on 10 miss trials | **PASS** (1 loop) |
-| N4 | Edge defect perception / 邊緣瑕疵偵測 | escape & false-reject rate, ms/frame | — |
+| N4a | Camera finds the box (sim) / 相機找到盒子（模擬） | pose error, no invented boxes, end-to-end pick and place | — |
+| N4b | Defect detection on real images (MVTec AD, TensorRT) / 真實影像瑕疵偵測 | escape & false-reject rate, ms/frame | — |
 | N5 | Real arm bring-up / 實體手臂啟動 | repeatability (mm) | — |
 | N6 | Sim-to-real transfer / 模擬到真實 | sim vs real success | — |
 | N7 | Demo cell / 展示工作站 | throughput, escape rate | — |

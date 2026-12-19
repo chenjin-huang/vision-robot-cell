@@ -38,6 +38,19 @@ Status values: `todo` · `doing` · `submitted` · `pass` · `fail` · `blocked 
 | N3-4 | README section and posts (EN + 繁中, LinkedIn, social) | orchestrator → CJ | pass | — | Reviewed by CJ; published on Medium 2026-12-19; README results section merged; wide GIF added to long posts. Posting to social media is CJ's |
 | N3-5 | Miss-trial clip `posts/N3/media/n3_miss_trial.mp4` (blind script vs our policy, live status) | evaluator (trajectory export) → builder-sim (render) | pass | 2 | Export `c396ddb` (gate miss trial 4, matches trials.csv); render `070296b`, fix round `63e201e` (low close camera for the miss, badges bottom-right clear of the action): 13.8 s, 1080×1920, H.264, 2.19 MB, slowed 1.5× (tagged). Approved by CJ, no more changes. Evaluator ~72k + builder ~128k tokens |
 
+## N4a — Find the box with the camera (simulation)
+
+| ID | Task | Owner | Status | Loop | Notes |
+|---|---|---|---|---|---|
+| N4a-0 | Approve `specs/N4a.md` (incl. final thresholds) | CJ | blocked (needs CJ) | — | DRAFT (`1b298e4`); thresholds provisional until the evaluator's self-test. Builder max 2 loops |
+| N4a-1 | Evaluator harness, smoke test, `reference_locate.py`, `SELFTEST.md` in `eval/N4a/` | evaluator | done | `cf745a6` | Reference smoke OK. Reference gate: PASS on seeds 1 and 3, FAIL on seed 2 (found 47 of 50; needs 48). Thresholds need CJ before the builder starts. ~182k subagent tokens. Builder not started |
+
+## N4b — Defect detection on real images (MVTec AD, TensorRT)
+
+| ID | Task | Owner | Status | Loop | Notes |
+|---|---|---|---|---|---|
+| N4b-0 | Approve `specs/N4b.md` | CJ | blocked (needs CJ) | — | DRAFT (`1b298e4`); starts after N4a |
+
 ## Team metrics (fill per milestone)
 
 | Milestone | Gate first try? | Loops | Times CJ stepped in | Problems found after pass | Usage note |
