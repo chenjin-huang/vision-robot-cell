@@ -27,3 +27,4 @@
 | 2026-12-19 | N3 spec amended before the builder started: miss-trial boxes capped at 0.0376 m and each must be a sure miss (a longer box can be gripped by its end, penalising an honest "done"); collisions counted over all 60 trials; builder must not read `eval/N3/` |
 | 2026-12-19 | N3 known issue: an off-centre grip reads the same as a centred one, so a "done" can be ~15 mm off. Candidate N5 requirement: verify placement with the camera before reporting "done" |
 | 2026-12-19 | N4 split: N4a = camera finds the box in simulation (uses N2 calibration, feeds N3 policy, must report "no box"); N4b = defect detection on MVTec AD (metal_nut, screw, transistor), TensorRT FP16 on the RTX 5080. N4a first |
+| 2026-12-19 | N4a scoring refined: false positives weighted by cost on the robot. Wrong pose on a real box: 0 (highest priority); invented box on an empty table: ≤ 2 of 100 empty trials; missed resolvable boxes (≥ 20 px): ≤ 1; recall by size reported |

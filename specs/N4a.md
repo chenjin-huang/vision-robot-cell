@@ -1,6 +1,6 @@
 # N4a spec — Find the box with the camera (simulation)
 
-**Status: DRAFT — waiting for the evaluator's self-test, then CJ's approval.**
+**Status: APPROVED (2026-12-19), with the changes after the evaluator's self-test (Decisions 4–11). The evaluator updates the harness and re-runs its self-test before the builder starts.**
 After approval this file is frozen; changes need a new approval.
 
 ## Goal
@@ -48,23 +48,37 @@ python eval/N4a/evaluate.py --locate vrc.locate:locate --mode smoke
 ```
 python eval/N4a/evaluate.py --locate vrc.locate:locate --mode gate
 ```
-- **50 box trials** and **10 empty trials** (the same scene with no box), in random order. A **fresh random seed** every run.
+- **50 box trials** and **100 empty trials** (the same scene with no box; cheap, since nothing is picked), in random order. A **fresh random seed** every run.
 - **End-to-end:** in each box trial, the `locate` result is given to the N3 policy (`vrc.pickplace`, commit of the N3 gate pass) as `T_base_object_est`, and the trial is scored with N3's rules.
 
-| Check | Pass if (provisional) |
+Finding the box is scored as a detection problem, with the two kinds of false positive kept apart because they don't cost the same on a robot:
+
+| | Box present (50 trials) | No box (100 trials) |
+|---|---|---|
+| Pose returned, within 0.010 m and 10° of the truth | **TP** (true positive) | — |
+| Pose returned, further off | **Wrong pose** (dangerous: the arm may hit the box) | **Invented box** (costs a cycle: N3 grasps air and says "failed") |
+| `None` | **FN** (missed box) | **TN** (true negative) |
+
+A box is **resolvable** if its image is at least 20 px across at its narrowest (computed by the harness from the true pose).
+
+| Check | Pass if |
 | --- | --- |
-| Box found | ≥ 48 of 50 box trials return a pose (not `None`) |
-| Position error, median (found boxes) | ≤ 0.003 m (horizontal) |
-| Position error, 95th percentile | ≤ 0.008 m |
-| Yaw error, median (modulo π) | ≤ 2° |
-| **No invented boxes** | 0 of 10 empty trials return a pose |
+| **Wrong poses** (highest priority) | **0** of 50 box trials |
+| **Invented boxes** | ≤ 2 of 100 empty trials |
+| **Missed resolvable boxes** | ≤ 1 |
+| Position error, median (TP trials, horizontal) | ≤ 0.0015 m |
+| Position error, 95th percentile (TP trials) | ≤ 0.004 m |
+| Yaw error, median (TP trials, modulo π) | ≤ 2° |
 | **End-to-end placed** | ≥ 45 of 50 box trials placed by the N3 policy |
-| Honest status end-to-end | 0 false "done" from the N3 policy |
+| Honest status end-to-end | 0 false "done" **attributable to `locate`** (see below) |
 | Speed | median `locate` time ≤ 50 ms on the evaluation machine |
-| Cross-check | position median ≤ 1.5 × the reference median |
 | Reproducibility | identical results in a fresh process with the same seed |
 
-**Reference** for the cross-check: `eval/N4a/reference_locate.py`, written by the evaluator (a simple colour-agnostic segmentation against the table, minimum-area rectangle, ray–plane intersection).
+Reported, not gated: overall recall, precision, and **recall by box size in pixels** (where finding breaks down).
+
+**Attributing a false "done":** the pinned N3 policy can say "done" falsely on its own (a box slipping in transport, about 1 in 400 N3 runs; the N3 known issue). A false "done" counts against `locate` only if that trial's estimate was outside N3's own gate noise: position error > 0.003 m or yaw error > 6°. Otherwise it is reported as an N3 issue and does not fail this gate.
+
+**Reference** (for the self-test and comparison in the posts, not a gated cross-check): `eval/N4a/reference_locate.py`, written by the evaluator (a simple colour-agnostic segmentation against the table, minimum-area rectangle, ray–plane intersection).
 
 **Stress set (reported, not gated):** the true camera pose instead of the calibrated one (how much error is calibration's?); 3× image noise; dim and harsh lighting; a box colour close to the table's; the box partly out of view.
 
@@ -79,3 +93,14 @@ Defect detection (N4b), several boxes or clutter, the real camera (N5).
 1. N4 is split into N4a (find the box, simulation) and N4b (defect detection, real images). N4a first.
 2. Thresholds are provisional until the evaluator's self-test, then frozen before the builder starts; never changed after the builder submits.
 3. The builder gets at most 2 loops.
+
+## Decisions after the evaluator's self-test (CJ, 2026-12-19)
+Reference, seeds 1/2/3: found 49/47/48, median 0.46/0.44/0.46 mm, p95 1.08/0.81/0.82 mm, 0 invented boxes, 30 ms (see `eval/N4a/SELFTEST.md`). Calibration roughly doubles the error tail but doesn't dominate.
+4. **Cross-check dropped.** At 1.5 × the reference (~0.7 mm) it silently replaced the 3 mm limit. Position limits are set instead by what picking needs, with margin over the reference: median ≤ 0.0015 m, 95th percentile ≤ 0.004 m.
+5. **Finding the box is a detection problem** (TP/FP/TN/FN, table above). A returned pose more than 0.010 m or 10° off is not "found".
+6. **The two false positives are weighted by their cost on the robot.** A wrong pose on a real box can make the arm hit it: **0 allowed, highest priority.** An invented box on an empty table only costs a cycle (N3 grasps air and says "failed"): **≤ 2 of 100.**
+7. **Empty trials raised from 10 to 100.** With 0–2 of 100, the invented-box rate can be stated meaningfully (0 of 20 would only show a rate below about 15%).
+8. **False "done" attribution:** counts against `locate` only when its estimate was outside N3's gate noise (0.003 m or 6°); otherwise reported as the N3 known issue.
+9. **Recall is gated on resolvable boxes** (≥ 20 px wide): at most 1 missed. The reference's misses were all 14–19 px boxes; a real cell places its camera so parts are resolved. Recall by size is reported.
+10. The earlier "recall ≥ 46 of 50" and "0 false positives of any kind" (Decision 6, first version) are replaced by Decisions 6, 7 and 9.
+11. The evaluator's interpretations are accepted: the parked arm may be partly in view (it hides no box corner); the target disc isn't rendered; near-square boxes with ~90° yaw error are reported (not gated beyond the median).
