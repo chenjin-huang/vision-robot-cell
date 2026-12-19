@@ -1,0 +1,229 @@
+{
+ "note": "Pose convention: T_base_object is the box centre in the robot base frame (Decision 13); units metres and radians; matrices row-major 4x4 (K 3x3). The image was made by the TRUE camera, so project BOTH outlines with T_base_cam_true: the true outline from T_base_object_true, and the estimated outline from T_base_object_est (base frame -> image through T_base_cam_true). T_base_cam_calibrated is what the locator was given; it is listed for reference only. Box corners: centre + R @ (+-sx/2, +-sy/2, +-sz/2) with object_size_m = (sx, sy, sz). Image: noise sigma 2, calibrated-camera gate frame, RGB. Regenerated from the gate seed: EGL rendering is not bit-deterministic (0-6 of 1.2 M pixels differ by 1 grey level between renders), and the gate stored no image hashes; the locator re-run on this image reproduces the stored gate result (trials.csv) to all stored decimals.",
+ "trials": [
+  {
+   "file": "n4a_gate_box_trial.png",
+   "run_id": "20261219T092445Z_seed2580812158",
+   "seed": 2580812158,
+   "trial_set": "main",
+   "trial_index": 42,
+   "image_width_px": 1280,
+   "image_height_px": 960,
+   "has_box": true,
+   "K": [
+    [
+     897.9562553912892,
+     0.0,
+     639.5
+    ],
+    [
+     0.0,
+     897.9562553912892,
+     479.5
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "T_base_cam_calibrated": [
+    [
+     0.9865553175005464,
+     -0.15540683891125107,
+     -0.05056995087014395,
+     0.2303869505398988
+    ],
+    [
+     -0.14509055407696397,
+     -0.9752866065873306,
+     0.16662762714810953,
+     -0.198557581088638
+    ],
+    [
+     -0.07521526858980097,
+     -0.15705014941407147,
+     -0.9847222521807771,
+     0.7682538492739063
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "T_base_cam_true": [
+    [
+     0.9864646075606587,
+     -0.15558001509396838,
+     -0.0517922478133189,
+     0.23099845914357714
+    ],
+    [
+     -0.14506264442454797,
+     -0.9752764402035331,
+     0.1667114104567578,
+     -0.1986561334550632
+    ],
+    [
+     -0.07644872283271201,
+     -0.1569417856636179,
+     -0.9846445392576766,
+     0.7681590733821426
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "table_height_m": 0.0,
+   "object_size_m": [
+    0.027755134128523158,
+    0.029215725189587573,
+    0.03250888241476367
+   ],
+   "T_base_object_true": [
+    [
+     0.9508325005587689,
+     -0.30970559549539745,
+     0.0,
+     0.2118275733737017
+    ],
+    [
+     0.30970559549539745,
+     0.9508325005587689,
+     0.0,
+     0.07692057262218155
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.016254441207381835
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "T_base_object_est": [
+    [
+     0.9457656522506315,
+     -0.3248497052837476,
+     0.0,
+     0.21228700951005064
+    ],
+    [
+     0.3248497052837476,
+     0.9457656522506315,
+     0.0,
+     0.07726289055796846
+    ],
+    [
+     0.0,
+     0.0,
+     1.0,
+     0.016254441207381835
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "pos_err_mm": 0.5729,
+   "yaw_err_deg": 0.915
+  },
+  {
+   "file": "n4a_gate_empty_trial.png",
+   "run_id": "20261219T092445Z_seed2580812158",
+   "seed": 2580812158,
+   "trial_set": "empty",
+   "trial_index": 40,
+   "image_width_px": 1280,
+   "image_height_px": 960,
+   "has_box": false,
+   "K": [
+    [
+     921.8117412006026,
+     0.0,
+     639.5
+    ],
+    [
+     0.0,
+     921.8117412006026,
+     479.5
+    ],
+    [
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "T_base_cam_calibrated": [
+    [
+     0.08298281367439198,
+     0.9965454758843854,
+     -0.0033116655998405254,
+     0.21252311953585315
+    ],
+    [
+     0.978486767816554,
+     -0.08210801758857124,
+     -0.18926679226844947,
+     0.0795652948253179
+    ],
+    [
+     -0.18888487986759225,
+     0.012465469988685614,
+     -0.9819201160050477,
+     0.7097899634920369
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "T_base_cam_true": [
+    [
+     0.08248158734588722,
+     0.9965882937832702,
+     -0.002925823482884817,
+     0.21233580460055776
+    ],
+    [
+     0.9783885568281702,
+     -0.08153317784274051,
+     -0.19002150609484764,
+     0.08018322160862144
+    ],
+    [
+     -0.18961176022755802,
+     0.01281068323760557,
+     -0.9817755684362861,
+     0.7097726644277694
+    ],
+    [
+     0.0,
+     0.0,
+     0.0,
+     1.0
+    ]
+   ],
+   "table_height_m": 0.0,
+   "object_size_m": null,
+   "T_base_object_true": null,
+   "T_base_object_est": null,
+   "pos_err_mm": null,
+   "yaw_err_deg": null
+  }
+ ]
+}
