@@ -30,3 +30,4 @@
 | 2026-12-19 | N4a scoring refined: false positives weighted by cost on the robot. Wrong pose on a real box: 0 (highest priority); invented box on an empty table: ≤ 2 of 100 empty trials; missed resolvable boxes (≥ 20 px): ≤ 1; recall by size reported |
 | 2026-12-19 | N4a Decision 12: yaw error modulo 90° for near-square boxes (horizontal sides within 2 mm), modulo 180° otherwise |
 | 2026-12-19 | Approved `specs/N4a.md` (frozen), Decisions 1–12 |
+| 2026-12-19 | N4a: the false-"done" attribution check (3 mm / 6°) uses the same Decision 12 yaw error as the wrong-pose test and the yaw median |
