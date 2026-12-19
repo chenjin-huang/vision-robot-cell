@@ -1,6 +1,7 @@
 <!-- DRAFT, not published.
      Every number comes from results/N4a/20261219T092445Z_seed2580812158/ (results.json, report.md, trials.csv),
      except thresholds and decision wording, which come from specs/N4a.md (Decisions 5–15).
+     Exception: "all 100 empty trials" with the arm in view is counted by the evaluator's frame export (eval/N4a/export_frames.py, commit e34db80), not by a results/ file.
      Locator commit 4d7d8ef; N2 calibration pinned at aebe732; N3 policy pinned at b9de379. -->
 
 # N4a: the camera finds the box, and says so when there isn't one
@@ -10,8 +11,11 @@ Until now the pick-and-place policy from N3 was handed a box pose with some nois
 
 Two results lead:
 
-- **100 empty tables, 0 invented boxes.** Shown a table with nothing on it, the locator said "no box" every time, though the parked arm was often partly in view.
+- **100 empty tables, 0 invented boxes.** Shown a table with nothing on it, the locator said "no box" every time, though the parked arm was partly in view in all 100 empty trials.
 - **The whole chain works end to end.** Camera image → our N2 hand-eye calibration → box pose → our N3 pick-and-place. It placed **49 of 50** boxes, with **0 arm collisions** and 0 joint-limit violations. The one box it didn't place is the one box it didn't find, and it said so: it returned "no box", so the arm never moved.
+
+![Two gate trials, as the camera saw them](media/n4a_side_by_side.png)
+*Two gate trials, as the camera saw them. Left: the located box (magenta) and the true box (dashed yellow), 0.57 mm apart, which is the gate median. Right: an empty table with the parked arm in view; the locator answered "no box".*
 
 ## The chain
 Every trial builds a new scene in MuJoCo:
@@ -114,8 +118,8 @@ Stress set (10 box trials each, not gated). Results are found / wrong pose / mis
 - **The fix:** according to the same notes, it rewrote the locator so it assumes nothing about the table's colour or texture. It finds whatever the table colour can't explain, then fits the known box size to it, and returns "no box" when the fit is doubtful.
 
 ## How it was built
-- **CJ** wrote the spec and set the final scoring only after the evaluator's self-test: the cost-weighted false positives, 100 empty trials, the 4 mm near-square rule, and the collision check. All of it was decided before any locator code existed.
-- **The evaluator agent** built the harness and checked it first: its own reference locator passes, and three deliberately broken locators fail. Those three always answer the image centre, never say "no box", or ignore the camera pose. The evaluator also wrote a checklist tying every gate check and decision to the line of code that implements it, and CJ reviewed that checklist before the builder started.
+- **I** wrote the spec and set the final scoring only after the evaluator's self-test: the cost-weighted false positives, 100 empty trials, the 4 mm near-square rule, and the collision check. All of it was decided before any locator code existed.
+- **The evaluator agent** built the harness and checked it first: its own reference locator passes, and three deliberately broken locators fail. Those three always answer the image centre, never say "no box", or ignore the camera pose. The evaluator also wrote a checklist tying every gate check and decision to the line of code that implements it, and I reviewed that checklist before the builder started.
 - **The builder agent** (Claude) wrote the locator under a rule not to read the tests (Decision 15). It could only run the smoke test.
 - **The gate run:** the evaluator ran the gate once, on a fresh seed.
 
@@ -125,3 +129,8 @@ Defect detection on real images is next (N4b). The real camera and arm come in N
 
 Code, spec and the full gate results: https://github.com/chenjin-huang/vision-robot-cell
 Results: `results/N4a/20261219T092445Z_seed2580812158/`
+
+## Previous posts in this series
+- N3: [A pick-and-place robot that knows when it missed](https://medium.com/@cjhuanglab/a-pick-and-place-robot-that-knows-when-it-missed-fd7ec8445d62)
+- N2: [A hand-eye calibration that can't say "I don't know"](https://medium.com/@cjhuanglab/a-hand-eye-calibration-that-cant-say-i-don-t-know-7044297954c6)
+<!-- N1 Medium link: not in the repo yet; add before publishing. -->
