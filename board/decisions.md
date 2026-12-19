@@ -32,3 +32,4 @@
 | 2026-12-19 | Approved `specs/N4a.md` (frozen), Decisions 1–12 |
 | 2026-12-19 | N4a: the false-"done" attribution check (3 mm / 6°) uses the same Decision 12 yaw error as the wrong-pose test and the yaw median |
 | 2026-12-19 | N4a Decision 13 (audit before the builder): arm collisions 0 and joint limits 0 gated over all end-to-end trials; a `None` in a box trial counts as not placed; N3 policy pinned at b9de379; pose = box centre; position errors horizontal; wording aligned with Decision 12. No threshold changed |
+| 2026-12-19 | N4a Decision 14: near-square cutoff 0.004 m (N3 jaw clearance) instead of 0.002 m; "resolvable" measured on the top face's narrowest width. Compliance checklist reviewed and accepted |

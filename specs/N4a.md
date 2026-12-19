@@ -1,6 +1,6 @@
 # N4a spec — Find the box with the camera (simulation)
 
-**Status: APPROVED (2026-12-19), with the changes after the evaluator's self-test (Decisions 4–13). The evaluator updates the harness and re-runs its self-test before the builder starts.**
+**Status: APPROVED (2026-12-19), with the changes after the evaluator's self-test (Decisions 4–14). The evaluator updates the harness and re-runs its self-test before the builder starts.**
 After approval this file is frozen; changes need a new approval.
 
 ## Goal
@@ -109,3 +109,4 @@ Reference, seeds 1/2/3: found 49/47/48, median 0.46/0.44/0.46 mm, p95 1.08/0.81/
 11. The evaluator's interpretations are accepted: the parked arm may be partly in view (it hides no box corner); the target disc isn't rendered; near-square boxes with ~90° yaw error are reported (this part is superseded by Decision 12).
 12. **Near-square boxes:** yaw error is measured modulo 90° when the box's two horizontal sides differ by ≤ 0.002 m (turning such a box 90° hardly changes the grasp), and modulo 180° otherwise. This applies to the TP / wrong-pose test and the yaw median. Decided before the builder started, after the orchestrator found that Decision 11 conflicted with the wrong-pose check.
 13. **Clarifications and two safety checks (CJ's audit before the builder started):** arm collisions (0) and joint-limit violations (0) are gated over all end-to-end trials, as in N3, because a wrong pose is exactly when the arm could hit the box. A box trial where `locate` returns `None` counts as not placed. The N3 policy is pinned at `b9de379`. The returned pose is the box centre (N3's convention). All position errors are horizontal. The text above was updated so the conventions, the scene and Decision 11 agree with Decision 12. No threshold was changed.
+14. **Near-square cutoff raised from 0.002 m to 0.004 m** (replaces the number in Decision 12): yaw error is measured modulo 90° when the box's two horizontal sides differ by ≤ 0.004 m. Reason: N3's grasp has about 4 mm of jaw clearance, so a 90° swap that changes the grip width by less than that doesn't make the grasp dangerous; and from this camera a 2 mm difference is only 2–3 px, genuinely ambiguous. In the self-test, a box with sides 2.09 mm apart came out 90° off and counted as a wrong pose although N3 placed it. Also accepted: "resolvable (≥ 20 px)" is measured on the box's top face at its narrowest (the evaluator's interpretation, matching Decision 9). Decided before the builder started.
