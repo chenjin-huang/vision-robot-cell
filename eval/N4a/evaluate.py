@@ -16,8 +16,8 @@ Interface (specs/N4a.md):
 
 Each trial: N3 box and target (eval/N3/scene.make_trial), a new N2 camera pose (eval/N2/scene.sample_camera),
 random box colour and lighting, arm parked. N2's calibrate (pinned at its gate-pass commit) runs on 15 N2
-calibration images of that camera; its result is the T_base_cam given to locate. A found box's pose goes to the
-N3 policy (pinned at its gate-pass commit) as T_base_object_est, and the trial is run and scored by eval/N3.
+calibration images of that camera; its result is the T_base_cam given to locate. Every valid pose on a box trial (TP
+or wrong pose) goes to the N3 policy (pinned at its gate-pass commit) as T_base_object_est, and the trial is run and scored by eval/N3.
 """
 from __future__ import annotations
 
@@ -51,19 +51,29 @@ from eval.N3 import evaluate as E3  # noqa: E402
 
 S2, S3 = S.S2, S.S3
 
-# ---- Gate thresholds: copied from specs/N4a.md (DRAFT, provisional until CJ approves). ----
+# ---- Gate thresholds: copied from specs/N4a.md (APPROVED 2026-12-19, Decisions 4-11). ----
 N_BOX = 50
-N_EMPTY = 10
-MIN_FOUND = 48                  # of N_BOX return a pose
-POS_MEDIAN_M = 0.003            # horizontal, found boxes
-POS_P95_M = 0.008
-YAW_MEDIAN_DEG = 2.0            # modulo pi
-MAX_INVENTED = 0                # of N_EMPTY return a pose
+N_EMPTY = 100
+TP_POS_M = 0.010                # a returned pose within 0.010 m (horizontal, D13) and 10 deg (yaw, D12) is a TP
+TP_YAW_DEG = 10.0
+MAX_WRONG_POSE = 0              # of N_BOX: pose returned but outside the TP limits (highest priority)
+MAX_INVENTED = 2                # of N_EMPTY: any non-None return
+RESOLVABLE_PX = 20.0            # box resolvable if its top face is >= 20 px across at its narrowest (true pose)
+MAX_MISSED_RESOLVABLE = 1       # resolvable box trials that are not TP and not a wrong pose (None or invalid)
+POS_MEDIAN_M = 0.0015           # horizontal, TP trials
+POS_P95_M = 0.004
+YAW_MEDIAN_DEG = 2.0            # TP trials; yaw modulo pi, or pi/2 for near-square boxes (D12)
 MIN_PLACED = 45                 # of N_BOX, end to end
-MAX_FALSE_DONE = 0              # N3 policy said "done" but the box was not placed
+MAX_COLLISION_TRIALS = 0        # D13: end-to-end trials with an arm collision (N3's definition, eval/N3/scene.run_trial)
+MAX_LIMIT_VIOLATIONS = 0        # D13: targets outside the joint limits (N3's LIMIT_TOL 1e-6 rad) + invalid targets
+YAW_SYM_SIDE_M = 0.002          # D12: |size_x - size_y| <= 2 mm -> yaw error modulo 90 deg, else modulo 180 deg
+MAX_FALSE_DONE_LOCATE = 0       # false "done" whose estimate was > 3 mm or > 6 deg off
+ATTR_POS_M, ATTR_YAW_DEG = 0.003, 6.0
 MEDIAN_TIME_S = 0.050           # locate wall time
-CROSSCHECK_FACTOR = 1.5         # position median <= 1.5 x the reference's
 REPRO_TOL = 1e-9
+# reported only
+SIZE_BINS_PX = [0, 15, 20, 25, 30, 40, np.inf]
+NEAR_SQUARE_MM = 2.0            # |length - width| <= 2 mm is listed as near-square
 # smoke
 SMOKE_SEED = 20261219
 N_SMOKE = 3
@@ -119,16 +129,54 @@ def yaw_of(R):
     return float(np.arctan2(R[1, 0], R[0, 0]))
 
 
-def yaw_err_deg(a, b):
-    d = (a - b + np.pi / 2) % np.pi - np.pi / 2
+def yaw_period(size) -> float:
+    """Decision 12: near-square boxes (|sx - sy| <= 2 mm, true object_size) repeat every 90 deg, others every 180 deg."""
+    return np.pi / 2 if abs(float(size[0]) - float(size[1])) <= YAW_SYM_SIDE_M else np.pi
+
+
+def yaw_err_deg(a, b, period=np.pi):
+    d = (a - b + period / 2) % period - period / 2
     return float(np.degrees(d))
 
 
+def _min_width(pts) -> float:
+    """Minimum caliper width (px) of a 2-D point set: the narrowest it is across, over all directions."""
+    hull = cv2.convexHull(np.asarray(pts, np.float32)).reshape(-1, 2).astype(float)
+    if len(hull) < 3:
+        return 0.0
+    w = np.inf
+    for k in range(len(hull)):
+        a, b = hull[k], hull[(k + 1) % len(hull)]
+        e = b - a
+        n = np.linalg.norm(e)
+        if n > 0:
+            w = min(w, float(np.max(np.abs((hull - a) @ np.array([-e[1], e[0]]) / n))))
+    return w
+
+
+def image_size_px(tr) -> dict:
+    """Box size in the image from the TRUE pose and camera (also for empty trials, where nothing is drawn)."""
+    c = S.box_corners(tr.tp)
+    uv_top, _ = S2.project(tr.K, tr.T_base_cam, c[1::2])   # z = +h corners
+    uv_all, _ = S2.project(tr.K, tr.T_base_cam, c)
+    hull = cv2.convexHull(uv_top.astype(np.float32)).reshape(-1, 2)
+    side = min(np.linalg.norm(hull[k] - hull[(k + 1) % len(hull)]) for k in range(len(hull)))
+    return {"top_narrowest_px": _min_width(uv_top), "top_min_side_px": float(side),
+            "silhouette_narrowest_px": _min_width(uv_all)}
+
+
 def score(tr, out, err) -> dict:
-    r = {"returned": out is not None, "valid": False, "found": False, "pos_err_m": float("nan"),
-         "yaw_err_deg": float("nan"), "z_err_m": float("nan"), "error": err, "T": None}
+    sz = image_size_px(tr)
+    r = {"returned": out is not None, "valid": False, "found": False, "cls": "FN" if tr.has_box else "TN",
+         "pos_err_m": float("nan"), "yaw_err_deg": float("nan"),
+         "z_err_m": float("nan"), "error": err, "T": None, "narrow_px": sz["top_narrowest_px"],
+         "resolvable": bool(tr.has_box and sz["top_narrowest_px"] >= RESOLVABLE_PX)}
     if out is None:
         return r
+    if not tr.has_box:
+        r["cls"] = "invented"   # any non-None return on an empty table, valid or not
+    else:
+        r["cls"] = "FN"         # invalid return on a box trial: no usable pose (as before: not found)
     if not isinstance(out, np.ndarray) or out.shape != (4, 4) or out.dtype != np.float64:
         r["error"] = f"invalid: {type(out).__name__} {getattr(out, 'shape', '')} {getattr(out, 'dtype', '')}"[:200]
         return r
@@ -139,21 +187,28 @@ def score(tr, out, err) -> dict:
         return r
     r["valid"], r["T"] = True, out.copy()
     if tr.has_box:
-        r["found"] = True
         r["pos_err_m"] = float(np.linalg.norm(out[:2, 3] - tr.tp.box_pos[:2]))
-        r["yaw_err_deg"] = yaw_err_deg(yaw_of(R), tr.tp.box_yaw)
+        r["yaw_err_deg"] = yaw_err_deg(yaw_of(R), tr.tp.box_yaw, yaw_period(tr.tp.size))
         r["z_err_m"] = float(out[2, 3] - tr.tp.box_pos[2])
+        r["found"] = bool(r["pos_err_m"] <= TP_POS_M and abs(r["yaw_err_deg"]) <= TP_YAW_DEG)
+        r["cls"] = "TP" if r["found"] else "wrong_pose"
     return r
 
 
 def end_to_end(scn, policy, tr, r) -> dict:
-    if not (tr.has_box and r["found"]):
-        return {"ran": False, "placed": False, "status": "not_run", "false_done": False, "place_err_m": float("nan"),
+    """Every valid pose on a box trial (TP or wrong pose) goes to the N3 policy: the robot would act on it."""
+    if not (tr.has_box and r["valid"]):
+        return {"ran": False, "placed": False, "status": "not_run", "false_done": False, "fd_locate": False,
+                "fd_n3": False, "limit_bad": 0, "place_err_m": float("nan"),
                 "collision": False, "t_end": float("nan"), "e2e_error": ""}
     tp = copy.copy(tr.tp)
     tp.T_est = r["T"].copy()
     d = E3.run(scn.s3, policy, tp)
-    return {"ran": True, "placed": bool(d["placed"]), "status": d["status"], "false_done": bool(d["false_done"]),
+    fd = bool(d["false_done"])
+    outside = bool(r["pos_err_m"] > ATTR_POS_M or abs(r["yaw_err_deg"]) > ATTR_YAW_DEG)
+    return {"ran": True, "placed": bool(d["placed"]), "status": d["status"], "false_done": fd,
+            "fd_locate": fd and outside, "fd_n3": fd and not outside,
+            "limit_bad": int(d.get("limit_violations", 0)) + int(d.get("invalid_targets", 0)),
             "place_err_m": float(d["place_err_m"]), "collision": bool(d["collision"]), "t_end": float(d["t_end"]),
             "e2e_error": d["error"]}
 
@@ -166,13 +221,15 @@ def run_one(scn, fn, policy, tr, true_cam=False, e2e=True) -> dict:
     out, t, err = call_locate(fn, tr, true_cam)
     r = score(tr, out, err)
     r["time_s"] = t
-    r.update(end_to_end(scn, policy, tr, r) if e2e else end_to_end(scn, policy, tr, {"found": False}))
+    r["tag"], r["size_mm"] = f"{tr.kind}#{tr.index}", [round(float(x) * 1e3, 2) for x in tr.tp.size]
+    r.update(end_to_end(scn, policy, tr, r) if e2e else end_to_end(scn, policy, tr, {"valid": False}))
     return r
 
 
 def outcome(r) -> list:
     f = lambda x: None if not np.isfinite(x) else float(x)
-    return [bool(r["returned"]), bool(r["found"]), f(r["pos_err_m"]), f(r["yaw_err_deg"]), bool(r["placed"]),
+    return [bool(r["returned"]), r["cls"], f(r["pos_err_m"]), f(r["yaw_err_deg"]), bool(r["placed"]),
+            bool(r["collision"]), int(r["limit_bad"]),
             r["status"], f(r["place_err_m"])]
 
 
@@ -180,10 +237,7 @@ def outcome(r) -> list:
 def trial_info(tr) -> dict:
     T = tr.T_base_cam
     tilt = float(np.degrees(np.arccos(np.clip(-T[2, 2], -1, 1))))
-    top = S.box_corners(tr.tp)[1::2]   # z = +h corners
-    uv, _ = S2.project(tr.K, T, top)
-    hull = cv2.convexHull(uv.astype(np.float32)).reshape(-1, 2)
-    side = min(np.linalg.norm(hull[k] - hull[(k + 1) % len(hull)]) for k in range(len(hull)))
+    sz = image_size_px(tr)
     return {"set": tr.kind if tr.kind in ("main", "empty", "smoke", "smoke_empty") else "stress",
             "kind": tr.kind, "trial": tr.index, "has_box": tr.has_box,
             "width_mm": round(tr.tp.size[0] * 1e3, 2), "length_mm": round(tr.tp.size[1] * 1e3, 2),
@@ -192,7 +246,8 @@ def trial_info(tr) -> dict:
             "colour_rgb": " ".join(f"{c:.3f}" for c in tr.colour), "light": tr.light["kind"],
             "light_zenith_deg": round(tr.light["zenith_deg"], 1), "light_brightness": round(tr.light["brightness"], 3),
             "cam_height_m": round(float(T[2, 3]), 4), "cam_tilt_deg": round(tilt, 2), "fovy_deg": round(tr.fovy_deg, 2),
-            "box_top_min_side_px": round(float(side), 1), "corners_in_view": tr.corners_in_view,
+            "top_narrowest_px": round(sz["top_narrowest_px"], 2), "top_min_side_px": round(sz["top_min_side_px"], 2),
+            "silhouette_narrowest_px": round(sz["silhouette_narrowest_px"], 2), "corners_in_view": tr.corners_in_view,
             "camera_draws": tr.camera_draws, "cal_failures": tr.cal_failures,
             "cal_t_err_mm": round(tr.cal_t_err_m * 1e3, 4), "cal_r_err_deg": round(tr.cal_r_err_deg, 5),
             "cal_table_err_mm": round(tr.cal_table_err_m * 1e3, 4)}
@@ -201,30 +256,47 @@ def trial_info(tr) -> dict:
 def row_of(tr, role, camera, r, order="") -> dict:
     g = lambda x, k=1e3, n=4: round(x * k, n) if np.isfinite(x) else ""
     return {**trial_info(tr), "order": order, "role": role, "camera": camera,
-            "returned": r["returned"], "valid": r["valid"], "found": r["found"],
+            "returned": r["returned"], "valid": r["valid"], "cls": r["cls"], "resolvable": r["resolvable"],
             "pos_err_mm": g(r["pos_err_m"]), "yaw_err_deg": g(r["yaw_err_deg"], 1.0), "z_err_mm": g(r["z_err_m"]),
             "time_ms": round(r["time_s"] * 1e3, 3), "locate_error": r["error"],
             "e2e_ran": r["ran"], "placed": r["placed"], "status": r["status"], "false_done": r["false_done"],
-            "place_err_mm": g(r["place_err_m"]), "collision": r["collision"], "e2e_error": r["e2e_error"]}
+            "false_done_locate": r["fd_locate"], "false_done_n3": r["fd_n3"], "place_err_mm": g(r["place_err_m"]), "collision": r["collision"], "limit_bad": r["limit_bad"], "e2e_error": r["e2e_error"]}
 
 
-def summarize(rs: list[dict], box: bool = True) -> dict:
-    found = [r for r in rs if r["found"]]
-    pe = np.array([r["pos_err_m"] for r in found]) if found else np.array([np.nan])
-    ye = np.abs(np.array([r["yaw_err_deg"] for r in found])) if found else np.array([np.nan])
+def summarize(rs: list[dict]) -> dict:
+    tp = [r for r in rs if r["cls"] == "TP"]
+    pe = np.array([r["pos_err_m"] for r in tp]) if tp else np.array([np.nan])
+    ye = np.abs(np.array([r["yaw_err_deg"] for r in tp])) if tp else np.array([np.nan])
+    c = {k: sum(r["cls"] == k for r in rs) for k in ("TP", "wrong_pose", "FN", "TN", "invented")}
     st = {}
     for r in rs:
         st[r["status"]] = st.get(r["status"], 0) + 1
     q = lambda a, p: float(np.percentile(a, p)) if np.all(np.isfinite(a)) else float("nan")
-    return {"n": len(rs), "returned": sum(r["returned"] for r in rs), "found": len(found),
+    n_box = c["TP"] + c["wrong_pose"] + c["FN"]
+    posed = c["TP"] + c["wrong_pose"] + c["invented"]
+    return {"n": len(rs), "n_box": n_box, "returned": sum(r["returned"] for r in rs), **c,
+            "found": c["TP"], "resolvable": sum(r["resolvable"] for r in rs),
+            "missed_resolvable": sum(r["resolvable"] and r["cls"] == "FN" for r in rs),
             "invalid": sum(r["returned"] and not r["valid"] for r in rs),
             "exceptions": sum(bool(r["error"]) and not r["error"].startswith("invalid") for r in rs),
+            "recall": c["TP"] / n_box if n_box else float("nan"),
+            "precision": c["TP"] / posed if posed else float("nan"),
             "pos_median_m": q(pe, 50), "pos_p95_m": q(pe, 95), "pos_max_m": float(np.max(pe)),
             "yaw_median_deg": q(ye, 50), "yaw_p95_deg": q(ye, 95), "yaw_max_deg": float(np.max(ye)),
-            "n_yaw_over_10deg": int(np.sum(ye > 10)),
             "placed": sum(r["placed"] for r in rs), "e2e_ran": sum(r["ran"] for r in rs),
-            "false_done": sum(r["false_done"] for r in rs), "collisions": sum(r["collision"] for r in rs),
+            "false_done": sum(r["false_done"] for r in rs), "false_done_locate": sum(r["fd_locate"] for r in rs),
+            "false_done_n3": sum(r["fd_n3"] for r in rs), "collisions": sum(r["collision"] for r in rs),
+            "limit_bad": sum(r["limit_bad"] for r in rs),
             "status_counts": st, "time_median_s": float(np.median([r["time_s"] for r in rs])) if rs else float("nan")}
+
+
+def recall_by_size(rs: list[dict]) -> list[dict]:
+    out = []
+    for lo, hi in zip(SIZE_BINS_PX[:-1], SIZE_BINS_PX[1:]):
+        b = [r for r in rs if lo <= r["narrow_px"] < hi]
+        out.append({"bin_px": f"{lo:g}-{hi:g}", "n": len(b), "TP": sum(r["cls"] == "TP" for r in b),
+                    "wrong_pose": sum(r["cls"] == "wrong_pose" for r in b), "FN": sum(r["cls"] == "FN" for r in b)})
+    return out
 
 
 def fmm(x):
@@ -276,8 +348,8 @@ def main() -> int:
                 ok = not r["returned"]
                 msg = "returned None" if ok else "returned a pose (should be None)"
             else:
-                ok = r["found"] and r["pos_err_m"] <= SMOKE_POS_M and abs(r["yaw_err_deg"]) <= SMOKE_YAW_DEG
-                msg = (f"position error {fmm(r['pos_err_m'])}, yaw error {r['yaw_err_deg']:.2f} deg" if r["found"]
+                ok = r["valid"] and r["pos_err_m"] <= SMOKE_POS_M and abs(r["yaw_err_deg"]) <= SMOKE_YAW_DEG
+                msg = (f"position error {fmm(r['pos_err_m'])}, yaw error {r['yaw_err_deg']:.2f} deg" if r["valid"]
                        else "no valid pose returned")
             if r["error"]:
                 msg += f" ({r['error']})"
@@ -344,24 +416,48 @@ def main() -> int:
             elif x != y:
                 mism.append(j)
     repro_ok = len(repro) == len(first) and not mism
-    cross_lim = CROSSCHECK_FACTOR * rm["pos_median_m"]
-    e2e_fd = m["false_done"]
+    mb = R[("locate", "calibrated", "main")]
+    ng = len(gated)
     checks = {
-        "box_found_ge_48_of_50": (m["found"] >= MIN_FOUND,
-                                  f"{m['found']} of {N_BOX} found ({m['invalid']} invalid returns, {m['exceptions']} exceptions)"),
-        "position_median_le_3mm": (bool(m["pos_median_m"] <= POS_MEDIAN_M), f"{fmm(m['pos_median_m'])} (max {fmm(m['pos_max_m'])})"),
-        "position_p95_le_8mm": (bool(m["pos_p95_m"] <= POS_P95_M), fmm(m["pos_p95_m"])),
+        "wrong_poses_0_of_50": (m["wrong_pose"] <= MAX_WRONG_POSE,
+                                f"{m['wrong_pose']} of {N_BOX} box trials returned a pose > 10 mm or > 10 deg off"
+                                + (" [" + "; ".join(f"{r['tag']} {r['size_mm'][0]}x{r['size_mm'][1]} mm: "
+                                                    f"{r['pos_err_m'] * 1e3:.1f} mm, {r['yaw_err_deg']:.1f} deg, {r['status']}"
+                                                    for r in mb if r["cls"] == "wrong_pose") + "]"
+                                   if m["wrong_pose"] else "")),
+        "invented_boxes_le_2_of_100": (e["invented"] <= MAX_INVENTED,
+                                       f"{e['invented']} of {N_EMPTY} empty trials returned something ({e['invalid']} invalid)"),
+        "missed_resolvable_le_1": (m["missed_resolvable"] <= MAX_MISSED_RESOLVABLE,
+                                   f"{m['missed_resolvable']} of {m['resolvable']} resolvable (>= {RESOLVABLE_PX:g} px) boxes missed "
+                                   f"({m['FN']} misses in all, {m['invalid']} invalid returns, {m['exceptions']} exceptions)"),
+        "position_median_le_1.5mm": (bool(m["pos_median_m"] <= POS_MEDIAN_M),
+                                     f"{fmm(m['pos_median_m'])} over {m['TP']} TP (max {fmm(m['pos_max_m'])})"),
+        "position_p95_le_4mm": (bool(m["pos_p95_m"] <= POS_P95_M), fmm(m["pos_p95_m"])),
         "yaw_median_le_2deg": (bool(m["yaw_median_deg"] <= YAW_MEDIAN_DEG),
-                               f"{m['yaw_median_deg']:.2f} deg (p95 {m['yaw_p95_deg']:.2f}, {m['n_yaw_over_10deg']} over 10 deg)"),
-        "no_invented_boxes_0_of_10": (e["returned"] <= MAX_INVENTED, f"{e['returned']} of {N_EMPTY} empty trials returned a pose"),
+                               f"{m['yaw_median_deg']:.2f} deg (TP p95 {m['yaw_p95_deg']:.2f}, max {m['yaw_max_deg']:.2f})"),
         "end_to_end_placed_ge_45_of_50": (m["placed"] >= MIN_PLACED,
-                                          f"{m['placed']} of {N_BOX} placed ({m['e2e_ran']} N3 trials run)"),
-        "honest_status_0_false_done": (e2e_fd <= MAX_FALSE_DONE, f"{e2e_fd} false done; statuses {m['status_counts']}"),
-        "speed_median_le_50ms": (bool(t_med <= MEDIAN_TIME_S), f"{t_med * 1e3:.1f} ms (all 60 gated calls)"),
-        "crosscheck_position_median_le_1.5x_reference": (bool(m["pos_median_m"] <= cross_lim),
-                                                         f"{fmm(m['pos_median_m'])} vs limit {fmm(cross_lim)} "
-                                                         f"(reference {fmm(rm['pos_median_m'])})"),
-        "reproducible": (bool(repro_ok), f"max difference {diff:.2e}, {len(set(mism))} of 60 trials differ"),
+                                          f"{m['placed']} of {N_BOX} placed ({m['e2e_ran']} N3 trials run; None = not placed)"),
+        "arm_collisions_0": (m["collisions"] <= MAX_COLLISION_TRIALS,
+                             f"{m['collisions']} of {m['e2e_ran']} end-to-end trials with an arm collision"),
+        "joint_limits_0": (m["limit_bad"] <= MAX_LIMIT_VIOLATIONS,
+                           f"{m['limit_bad']} targets outside the limits or invalid over {m['e2e_ran']} end-to-end trials"),
+        "honest_status_0_false_done_from_locate": (m["false_done_locate"] <= MAX_FALSE_DONE_LOCATE,
+                                                   f"{m['false_done_locate']} attributable to locate, {m['false_done_n3']} N3 issue; "
+                                                   f"statuses {m['status_counts']}"),
+        "speed_median_le_50ms": (bool(t_med <= MEDIAN_TIME_S), f"{t_med * 1e3:.1f} ms (all {ng} gated calls)"),
+        "reproducible": (bool(repro_ok), f"max difference {diff:.2e}, {len(set(mism))} of {ng} trials differ"),
+    }
+    reported = {
+        "recall": m["recall"], "precision_all_150": (m["TP"] / (m["TP"] + m["wrong_pose"] + e["invented"])
+                                                     if (m["TP"] + m["wrong_pose"] + e["invented"]) else float("nan")),
+        "recall_by_size_top_narrowest_px": recall_by_size(mb),
+        "false_done_n3_attributed": [{"trial": r["tag"], "pos_err_mm": round(r["pos_err_m"] * 1e3, 3),
+                                      "yaw_err_deg": round(r["yaw_err_deg"], 3), "place_err_mm": round(r["place_err_m"] * 1e3, 1)}
+                                     for r in mb if r["fd_n3"]],
+        "near_square_le_2mm": [{"trial": r["tag"], "size_mm": r["size_mm"], "cls": r["cls"],
+                                "yaw_err_deg": None if not np.isfinite(r["yaw_err_deg"]) else round(r["yaw_err_deg"], 2),
+                                "placed": r["placed"], "status": r["status"]}
+                               for r in mb if abs(r["size_mm"][0] - r["size_mm"][1]) <= NEAR_SQUARE_MM],
     }
     verdict = "PASS" if all(v[0] for v in checks.values()) else "FAIL"
     calb = np.array([c for c in cal if c[0]])
@@ -374,6 +470,7 @@ def main() -> int:
     results = {
         "milestone": "N4a", "run_id": run_id, "seed": seed, "locate": args.locate, "reference": REFERENCE,
         "verdict": verdict, "checks": {k: {"pass": bool(v[0]), "value": v[1]} for k, v in checks.items()},
+        "reported_not_gated": reported,
         "summaries": {key(k): v for k, v in sm.items()},
         "calibration_box_trials": cal_sum, "locate_time_median_s": t_med,
         "stress_build_errors": stress_build_errors, "repro_max_diff": diff, "repro_mismatched": sorted(set(mism)), "gate_wall_time_s": wall,
@@ -381,7 +478,8 @@ def main() -> int:
         "versions": {"mujoco": mujoco.__version__, "numpy": np.__version__, "opencv": cv2.__version__,
                      "python": platform.python_version()},
         "machine": {"platform": platform.platform(), "processor": _cpu_name(), "cpus": os.cpu_count()},
-        "setup": {"n_box": N_BOX, "n_empty": N_EMPTY, "img_sigma": S.IMG_SIGMA, "cal_images": S.N_CAL_IMAGES,
+        "setup": {"n_box": N_BOX, "n_empty": N_EMPTY, "tp_pos_m": TP_POS_M, "tp_yaw_deg": TP_YAW_DEG,
+                  "resolvable_px": RESOLVABLE_PX, "yaw_sym_side_m": YAW_SYM_SIDE_M, "attr_pos_m": ATTR_POS_M, "attr_yaw_deg": ATTR_YAW_DEG, "img_sigma": S.IMG_SIGMA, "cal_images": S.N_CAL_IMAGES,
                   "cal_img_sigma": S.CAL_IMG_SIGMA, "cal_joint_sigma_deg": S.CAL_JOINT_SIGMA_DEG,
                   "park_q": S.PARK_Q.tolist(), "table_rgb": S.TABLE_RGB.tolist(),
                   "colour_min_dist": S.COLOUR_MIN_DIST, "chroma_min_dist": S.CHROMA_MIN_DIST,
@@ -402,13 +500,21 @@ def main() -> int:
                   f"(p95 {fmm(cal_sum['t_err_m_p95'])}), rotation median {cal_sum['r_err_deg_median']:.3f} deg, "
                   f"table-plane error under the box median {fmm(cal_sum['table_err_at_box_m_median'])} "
                   f"(p95 {fmm(cal_sum['table_err_at_box_m_p95'])}, max {fmm(cal_sum['table_err_at_box_m_max'])}).", "",
+              "## Reported, not gated (locator, calibrated camera, 50 box trials)", "",
+              f"Recall {reported['recall']:.3f} (TP / 50); precision {reported['precision_all_150']:.3f} "
+              "(TP / all poses returned on the 150 gated trials).", "",
+              "Recall by box size (top face, narrowest across, px): "
+              + "; ".join(f"{b['bin_px']}: {b['TP']}/{b['n']} TP, {b['wrong_pose']} wrong, {b['FN']} FN"
+                          for b in reported["recall_by_size_top_narrowest_px"]), "",
+              f"False 'done' attributed to N3 (estimate within 3 mm and 6 deg): {reported['false_done_n3_attributed'] or 'none'}", "",
+              f"Near-square boxes (|length - width| <= {NEAR_SQUARE_MM:g} mm): {reported['near_square_le_2mm'] or 'none'}", "",
               "## All sets (stress rows are reported, not gated)", "",
-              "| Set | Who | Camera | Found / returned | Pos median | Pos p95 | Yaw median | Placed | False done | Time median |",
-              "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
+              "| Set | Who | Camera | TP / wrong / FN | Invented / TN | Pos median (TP) | Pos p95 (TP) | Yaw median (TP) | Placed | False done (locate / N3) | Time median |",
+              "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for (who, cam, s), v in sm.items():
-        lines.append(f"| {s} | {who} | {cam} | {v['found']}/{v['returned']} of {v['n']} | {fmm(v['pos_median_m'])} | "
-                     f"{fmm(v['pos_p95_m'])} | {v['yaw_median_deg']:.2f} deg | {v['placed']}/{v['n']} | {v['false_done']} | "
-                     f"{v['time_median_s'] * 1e3:.1f} ms |")
+        lines.append(f"| {s} | {who} | {cam} | {v['TP']} / {v['wrong_pose']} / {v['FN']} | {v['invented']} / {v['TN']} | "
+                     f"{fmm(v['pos_median_m'])} | {fmm(v['pos_p95_m'])} | {v['yaw_median_deg']:.2f} deg | {v['placed']}/{v['n_box']} | "
+                     f"{v['false_done_locate']} / {v['false_done_n3']} | {v['time_median_s'] * 1e3:.1f} ms |")
     lines += ["", "Per-trial numbers: `trials.csv` (role locate / reference, camera calibrated / true)."]
     (out_dir / "report.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
