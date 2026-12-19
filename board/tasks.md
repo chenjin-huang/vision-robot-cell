@@ -42,8 +42,9 @@ Status values: `todo` · `doing` · `submitted` · `pass` · `fail` · `blocked 
 
 | ID | Task | Owner | Status | Loop | Notes |
 |---|---|---|---|---|---|
-| N4a-0 | Approve `specs/N4a.md` (incl. final thresholds) | CJ | blocked (needs CJ) | — | DRAFT (`1b298e4`); thresholds provisional until the evaluator's self-test. Builder max 2 loops |
+| N4a-0 | Approve `specs/N4a.md` (incl. final thresholds) | CJ | pass | `aa1469a` | APPROVED 2026-12-19 after the self-test (Decisions 4–11). Builder max 2 loops |
 | N4a-1 | Evaluator harness, smoke test, `reference_locate.py`, `SELFTEST.md` in `eval/N4a/` | evaluator | done | `cf745a6` | Reference smoke OK. Reference gate: PASS on seeds 1 and 3, FAIL on seed 2 (found 47 of 50; needs 48). Thresholds need CJ before the builder starts. ~182k subagent tokens. Builder not started |
+| N4a-1b | Harness updated to the approved spec (Decisions 4–13); self-test re-run (reference seeds 1–3, three broken locators); compliance checklist in `SELFTEST.md` | evaluator | done | `efd1bec` | Reference PASS on seeds 1–3; all three broken locators FAIL. ~120k subagent tokens. Builder waits for CJ's review of the checklist |
 
 ## N4b — Defect detection on real images (MVTec AD, TensorRT)
 
