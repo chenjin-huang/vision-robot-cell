@@ -66,7 +66,7 @@ YAW_MEDIAN_DEG = 2.0            # TP trials; yaw modulo pi, or pi/2 for near-squ
 MIN_PLACED = 45                 # of N_BOX, end to end
 MAX_COLLISION_TRIALS = 0        # D13: end-to-end trials with an arm collision (N3's definition, eval/N3/scene.run_trial)
 MAX_LIMIT_VIOLATIONS = 0        # D13: targets outside the joint limits (N3's LIMIT_TOL 1e-6 rad) + invalid targets
-YAW_SYM_SIDE_M = 0.002          # D12: |size_x - size_y| <= 2 mm -> yaw error modulo 90 deg, else modulo 180 deg
+YAW_SYM_SIDE_M = 0.004          # Decisions 12 and 14: |size_x - size_y| <= 4 mm -> yaw modulo 90 deg, else modulo 180 deg
 MAX_FALSE_DONE_LOCATE = 0       # false "done" whose estimate was > 3 mm or > 6 deg off
 ATTR_POS_M, ATTR_YAW_DEG = 0.003, 6.0
 MEDIAN_TIME_S = 0.050           # locate wall time
@@ -130,7 +130,7 @@ def yaw_of(R):
 
 
 def yaw_period(size) -> float:
-    """Decision 12: near-square boxes (|sx - sy| <= 2 mm, true object_size) repeat every 90 deg, others every 180 deg."""
+    """Decisions 12 and 14: near-square boxes (|sx - sy| <= 4 mm, true object_size) repeat every 90 deg, others every 180 deg."""
     return np.pi / 2 if abs(float(size[0]) - float(size[1])) <= YAW_SYM_SIDE_M else np.pi
 
 

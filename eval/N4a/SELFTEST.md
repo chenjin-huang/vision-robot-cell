@@ -1,6 +1,6 @@
 # N4a harness self-test (evaluator, 2026-12-19, re-run for the approved spec)
 
-Checked against `specs/N4a.md` at `66df516` (APPROVED, Decisions 4–13). No builder code exists yet; nothing here ran builder code.
+Checked against `specs/N4a.md` at `4886f1e` (APPROVED, Decisions 4–14). The near-square cutoff is 0.004 m (Decision 14). The gates ran with 0.002 m and were then **re-scored** at 0.004 m from their saved per-trial yaw errors, without re-running; see “Decision 14 re-score” below. No builder code exists yet; nothing here ran builder code.
 All output went to a scratch folder, not `results/`.
 
 **Machine:** AMD Ryzen 7 7800X3D (8 cores), Ubuntu 24.04.3, Python 3.12.16, MuJoCo 4.1.0, NumPy 2.5.5, OpenCV 5.1.0, EGL rendering.
@@ -17,11 +17,11 @@ All output went to a scratch folder, not `results/`.
   - position median ≤ 1.5 mm and p95 ≤ 4 mm over TP trials;
   - false "done" attributed with the 3 mm / 6° rule;
   - arm collisions 0 and joint limits 0 end-to-end (Decision 13).
-- **Yaw rule:** modulo 90° for near-square boxes (Decision 12).
+- **Yaw rule:** modulo 90° for near-square boxes, those with |x − y| ≤ 4 mm (Decisions 12 and 14).
 - **Cross-check removed.**
 - **Reported only:** recall, precision, recall by size, N3-attributed false "done"s, near-square boxes.
 
-## 1. Reference, seeds 1–3: every gated check
+## 1. Reference, seeds 1–3: every gated check (cutoff 0.004 m; identical to the 0.002 m run)
 `python eval/N4a/evaluate.py --locate eval.N4a.reference_locate:locate --mode gate --seed N --out <scratch>`
 
 | Check | Seed 1 | Seed 2 | Seed 3 |
@@ -54,6 +54,20 @@ All output went to a scratch folder, not `results/`.
   - seed 3 #17: 18.52 × 18.01 mm (−89.54° → 0.46°).
 - Without Decision 12, the reference would fail "wrong poses = 0" on every seed.
 - Near-square boxes (|x − y| ≤ 2 mm): 6, 7 and 7 per seed. All are TP except seed 2 #5 (an FN at 17.7 px).
+
+**Decision 14 re-score (cutoff 0.002 → 0.004 m).**
+- **Method:** for each box with 2 mm < |x − y| ≤ 4 mm, the saved modulo-180° error e was mapped to ((e + 45) mod 90) − 45. Then the class and the 3 mm / 6° attribution were recomputed. Position, placed, collisions and limits do not depend on the yaw rule.
+- **Outputs:** `<gate dir>/rescored_d14/` (`trials.csv`, `summary.json`), next to the originals.
+- **Gated trials:** no reference trial changed class on any seed, and every gated number in section 1 is unchanged: TP medians, p95 and yaw maxima are the same.
+- **Classes that changed** (all stress, reported only):
+
+| Seed | Trial | Who | Sides | Yaw error, 2 mm → 4 mm cutoff | Class |
+| --- | --- | --- | --- | --- | --- |
+| 1 | colour near table #1 | reference | 22.46 × 20.37 mm (2.09 mm apart) | 89.95° → −0.05° | wrong pose → TP |
+| 2 | partly out of view #6 | reference | 20.83 × 24.24 mm | 89.68° → −0.32° | wrong pose → TP (position error 3.33 mm) |
+| 1 | colour near table #1 | `never_none` (= reference there) | 22.46 × 20.37 mm | 89.95° → −0.05° | wrong pose → TP |
+
+- **Boundary:** seed 2 #4 is 17.87 × 21.86 mm (3.99 mm in the CSV's 0.01 mm rounding). It is a TP under either rule.
 
 ### Reported, not gated (reference, calibrated camera)
 | | Seed 1 | Seed 2 | Seed 3 |
@@ -119,8 +133,9 @@ Each cell gives TP / wrong / FN, then placed, then the TP position median.
 | Partly out of view | 0/0/10, 0 | 0/**1**/9, 1 | 0/0/10, 0 |
 
 - **Harsh light, seed 1 #4:** the estimate was 0.70 mm and −0.59° off. The box slipped in transport, and N3 still said "done". This is the N3 known issue, attributed to N3 by the 3 mm / 6° rule.
-- **Wrong pose, seed 1 colour #1:** a 22.46 × 20.37 mm box at 89.9° yaw error. Its sides differ by **2.09 mm, just outside Decision 12's 2 mm**, so the error is taken modulo 180°. It was placed anyway.
-- **Wrong pose, seed 2 partly-out-of-view #6:** 3.33 mm and 89.7° off. It was placed.
+- **Seed 1 colour #1:** a 22.46 × 20.37 mm box (sides **2.09 mm** apart). The table shows it at 0.002 m: a wrong pose at 89.9°. **Under Decision 14 (0.004 m) it is scored modulo 90° and becomes a TP (−0.05°).** It was placed.
+- **Seed 2 partly-out-of-view #6:** 3.33 mm and 89.7° off at 0.002 m; **a TP at −0.32° under Decision 14.** It was placed.
+- The stress table counts are from the 0.002 m run. At 0.004 m: seed 1 colour near the table becomes 6/0/4, and seed 2 partly out of view becomes 1/0/9.
 
 ## Interpretations
 1. **The arm.** It is parked at `PARK_Q`, so it hides no box corner, though its base may be in view (spec Scene, Decision 11). The N3 trial starts from N3's home pose, as in N3. The green target disc is not rendered.
@@ -134,10 +149,10 @@ Each cell gives TP / wrong / FN, then placed, then the TP position median.
    - Box trial, valid return: TP if the horizontal error is ≤ 10 mm and the yaw error is ≤ 10°; otherwise a wrong pose.
    - Box trial, `None`, an **invalid return** or an exception: **FN** (no usable pose; the reason is recorded).
    - Empty trial: TN for `None`. **Any** other return, valid or not, is an invented box.
-4. **"Resolvable": ≥ 20 px across at its narrowest.** "Narrowest" is the **minimum caliper width** of the projected top face: the 4 top corners projected with the true `K` and true camera pose, the convex hull, and the smallest extent over all directions.
+4. **"Resolvable": ≥ 20 px across at its narrowest** (**accepted by CJ**). "Narrowest" is the **minimum caliper width** of the projected top face: the 4 top corners projected with the true `K` and true camera pose, the convex hull, and the smallest extent over all directions.
    - This is the measure behind Decision 9's "14–19 px". It differs from the top face's shortest side by under 0.4 px here.
    - The CSV also records `silhouette_narrowest_px`, the width of all 8 corners. Under that reading, every miss would count as resolvable: missed resolvable would be 1 / 3 / 2 on seeds 1/2/3, and seeds 2 and 3 would FAIL.
-5. **Yaw** is `atan2(R[1,0], R[0,0])`. The error is taken modulo 90° if the true |size_x − size_y| ≤ 2 mm, and modulo 180° otherwise (Decision 12).
+5. **Yaw** is `atan2(R[1,0], R[0,0])`. The error is taken modulo 90° if the true |size_x − size_y| ≤ 0.004 m, and modulo 180° otherwise (Decisions 12 and 14).
    - The same yaw error is used for the TP test, the yaw median **and the false-"done" attribution (6°). CJ confirmed the attribution part.**
 6. **Position errors are horizontal everywhere** (Decision 13), against the true box centre. The z error is recorded but not gated.
 7. **End to end.**
@@ -159,7 +174,7 @@ All references are to `eval/N4a/evaluate.py` unless named otherwise.
 | Smoke test (3 box + 1 empty, 5 mm / 5°, `None`) | `main`, smoke branch (`:80`, `SMOKE_*`) | no noise and the true camera pose; prints `SMOKE: OK` |
 | Wrong poses: 0 (first) | `score` `:193`; check `:422` | valid pose on a box with horizontal error > 10 mm or yaw error > 10° |
 | Invented boxes ≤ 2 of 100 | `score` `:177`; check `:428` | any non-`None` return on an empty trial |
-| Missed resolvable ≤ 1 | `image_size_px` `:157`, `_min_width` `:142`; check `:430` | FN with top-face caliper width ≥ 20 px. **Interpretation:** "narrowest" (interpretation 4) |
+| Missed resolvable ≤ 1 | `image_size_px` `:157`, `_min_width` `:142`; check `:430` | FN with top-face caliper width ≥ 20 px. "Narrowest" = top face's narrowest width: **accepted by CJ** |
 | Position median ≤ 1.5 mm, p95 ≤ 4 mm | `summarize` `:266`; checks `:433`, `:435` | TP trials only, horizontal |
 | Yaw median ≤ 2° | `summarize`; check `:436` | TP only, \|yaw error\| under Decision 12 |
 | Placed ≥ 45 of 50 | `end_to_end` `:198`; check `:438` | N3's "placed"; `None` gives not placed |
@@ -173,8 +188,8 @@ All references are to `eval/N4a/evaluate.py` unless named otherwise.
 | D6: wrong pose 0, invented ≤ 2 | `:59–60`; checks `:422`, `:428` | separate counts; wrong poses listed first in the report |
 | D7: 100 empty trials | `:56` | `N_EMPTY = 100` |
 | D8: false-"done" attribution | `:71`, `end_to_end` `:208` | `fd_locate` / `fd_n3`; N3-attributed cases listed in `reported_not_gated` |
-| D9: resolvable ≥ 20 px, ≤ 1 missed; recall by size | `:61–62`, `recall_by_size` `:293` | bins 0/15/20/25/30/40 px. **Interpretation 4** |
+| D9: resolvable ≥ 20 px, ≤ 1 missed; recall by size | `:61–62`, `recall_by_size` `:293` | bins 0/15/20/25/30/40 px. "Narrowest" accepted by CJ |
 | D10: old recall and FP rules replaced | n/a | no "found ≥ 48" or "0 invented" check remains |
 | D11: parked arm may be in view; no disc; near-square reported | `scene.py:make_trial` `:304` (occlusion `:328`); `near_square_le_2mm` `:457` | the near-square part is superseded by D12 |
-| D12: yaw modulo 90° if \|sx − sy\| ≤ 2 mm | `yaw_period` `:132`, `yaw_err_deg` `:137`, used in `score` | true `tp.size`; same error for the TP test, the median and attribution (CJ confirmed) |
+| Decisions 12/14: yaw modulo 90° if \|sx − sy\| ≤ 0.004 m | `YAW_SYM_SIDE_M` `:69`, `yaw_period` `:132`, `yaw_err_deg` `:137`, used in `score` | true `tp.size`; same error for the TP test, the median and attribution (CJ confirmed) |
 | D13: collisions and limits gated; `None` not placed; pinned N3; box centre; horizontal | checks `:440`, `:442`; `end_to_end` `:200`; `scene.py:46` (`PINNED`, `b9de379`, loaded with `git show` `:58`); `score` `:190` | errors against `tp.box_pos`, the centre; `[:2]` gives horizontal |
