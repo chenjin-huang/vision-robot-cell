@@ -1,4 +1,4 @@
-<!-- 草稿，尚未發布。
+<!-- Posted 2026-12-20; links to the Medium article published 2026-12-20: https://medium.com/@cjhuanglab/the-camera-finds-the-box-and-says-so-when-there-isnt-one-eb48bd7322f0
      Facebook／Threads 短文。
      數字來自 results/N4a/20261219T092445Z_seed2580812158/；門檻來自 specs/N4a.md。 -->
 

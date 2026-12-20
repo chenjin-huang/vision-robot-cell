@@ -1,4 +1,4 @@
-<!-- DRAFT, not posted.
+<!-- Posted 2026-12-20; links to the Medium article published 2026-12-20: https://medium.com/@cjhuanglab/the-camera-finds-the-box-and-says-so-when-there-isnt-one-eb48bd7322f0
      Numbers from results/N4a/20261219T092445Z_seed2580812158/; thresholds from specs/N4a.md. -->
 
 Milestone 4a of my vision-guided robot cell: the camera finds the box. In simulation, with my own code end to end.
@@ -20,6 +20,9 @@ Honest caveats:
 
 How it was built: I wrote the spec; a builder agent (Claude) wrote the locator under a rule not to read the tests; an independent evaluator agent ran the gate once on a fresh seed.
 
+In the animation: two gate trials in real time. Left, the camera's image with the located box; right, the arm picking it up. Then an empty table: "no box", and the arm doesn't move.
+
+Full write-up: https://medium.com/@cjhuanglab/the-camera-finds-the-box-and-says-so-when-there-isnt-one-eb48bd7322f0
 Code and raw results: https://github.com/chenjin-huang/vision-robot-cell
 
 #robotics #computervision #MuJoCo #AIagents #simulation
