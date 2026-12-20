@@ -1,4 +1,4 @@
-<!-- 草稿，尚未發布。
+<!-- 繁中版，尚未另行發布。英文原文 2026-12-20 發布於 Medium：https://medium.com/@cjhuanglab/the-camera-finds-the-box-and-says-so-when-there-isnt-one-eb48bd7322f0
      所有數字皆來自 results/N4a/20261219T092445Z_seed2580812158/（results.json、report.md、trials.csv）；
      門檻與決策內容來自 specs/N4a.md（決策 5–15）。
      例外：「100 次空桌試驗中手臂都在畫面中」是評估者匯出影格時統計的（eval/N4a/export_frames.py，commit e34db80），不是來自 results/ 檔案。
@@ -16,6 +16,9 @@
 
 ![關卡中的兩次試驗，相機看到的畫面](media/n4a_side_by_side.png)
 *關卡中的兩次試驗，相機看到的畫面。左：定位結果（洋紅）與真實位置（黃色虛線），相差 0.57 毫米，正好是關卡的中位數。右：空桌，停放的手臂在畫面中；定位器回答「沒有盒子」。*
+
+![同樣兩次試驗的動態畫面](media/n4a_clip_wide.gif)
+*同樣兩次試驗的動態畫面，以真實速度播放。左：關卡中相機拍到的影像；右：手臂依定位器的答案行動。有盒子時把盒子放到目標；空桌時完全不動。*
 
 ## 整條鏈路
 每次試驗都在 MuJoCo 中建一個新場景：

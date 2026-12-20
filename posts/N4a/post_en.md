@@ -1,4 +1,4 @@
-<!-- DRAFT, not published.
+<!-- Published 2026-12-20 on Medium: https://medium.com/@cjhuanglab/the-camera-finds-the-box-and-says-so-when-there-isnt-one-eb48bd7322f0
      Every number comes from results/N4a/20261219T092445Z_seed2580812158/ (results.json, report.md, trials.csv),
      except thresholds and decision wording, which come from specs/N4a.md (Decisions 5–15).
      Exception: "all 100 empty trials" with the arm in view is counted by the evaluator's frame export (eval/N4a/export_frames.py, commit e34db80), not by a results/ file.
@@ -16,6 +16,9 @@ Two results lead:
 
 ![Two gate trials, as the camera saw them](media/n4a_side_by_side.png)
 *Two gate trials, as the camera saw them. Left: the located box (magenta) and the true box (dashed yellow), 0.57 mm apart, which is the gate median. Right: an empty table with the parked arm in view; the locator answered "no box".*
+
+![The same two trials in motion](media/n4a_clip_wide.gif)
+*The same two trials in motion, in real time. Left: the camera's gate image. Right: the arm acting on the locator's answer. It places the box; on the empty table it never moves.*
 
 ## The chain
 Every trial builds a new scene in MuJoCo:
