@@ -16,10 +16,10 @@ INPUT_SIZE = 256           # images are resized (whole frame, no crop) to INPUT_
 ENGINE_FILE = "model.engine"
 META_FILE = "meta.json"
 
-# Threshold rule parameters (see calibrate and NOTES_N4b.md).
-GOOD_Z = 2.0               # threshold = mean + GOOD_Z * std of the calibration good scores ...
-                           # ... lowered to just below the lowest calibration defect if that
-                           # can be done without rejecting a calibration good.
+# Threshold rule parameters (see threshold_rule and NOTES_N4b.md).
+Z_LO = 1.645   # never below median + 1.645 robust sigma of the calibration goods (~5% false reject)
+Z_HI = 3.0     # never above median + 3 robust sigma (keeps the threshold near the good side)
+GRID = 512
 
 
 def preprocess(image: np.ndarray) -> np.ndarray:
@@ -131,26 +131,44 @@ class DefectDetector:
         return int(self.score(image) > self.threshold)
 
 
-def threshold_rule(good: np.ndarray, bad: np.ndarray) -> float:
-    """Decision threshold from labelled calibration scores.
+def _norm_sf(z: np.ndarray) -> np.ndarray:
+    """Upper tail of the standard normal, P(Z > z)."""
+    from math import erfc, sqrt
+    return np.array([0.5 * erfc(v / sqrt(2.0)) for v in np.ravel(z)]).reshape(np.shape(z))
 
-    1. Model the good scores as normal: t = mean + GOOD_Z * std (about 2-3% false
-       reject if the model holds). This sits near the good side, so a new defect
-       only escapes if it scores like a normal good part.
-    2. If some calibration defects score below t, lower t to just below the lowest
-       defect, but never below the highest calibration good score (do not reject
-       a known good part to catch a known defect).
+
+def threshold_rule(good: np.ndarray, bad: np.ndarray) -> float:
+    """Decision threshold from labelled calibration scores (robust, weighs both error rates).
+
+    1. Robust model of the good scores: centre = median, scale = 1.4826 * MAD with a
+       small-sample correction, so one outlying good image does not move it.
+    2. Estimated false reject FR(t) = normal tail of that model above t.
+       Estimated escape ESC(t) = smoothed share of calibration defects at or below t
+       (Gaussian kernel, bandwidth = the good scale), so it changes gradually rather
+       than jumping at single defects.
+    3. t = argmin FR(t) + ESC(t) over the band [median + Z_LO*s, median + Z_HI*s].
+       The band keeps the false-reject estimate between ~0.1% and ~5% whatever the
+       defects do, and no single image (good or defective) can push t outside it.
     """
-    good = np.asarray(good, dtype=np.float64)
+    good = np.sort(np.asarray(good, dtype=np.float64))
     bad = np.asarray(bad, dtype=np.float64)
-    if good.size == 0 and bad.size == 0:
-        raise ValueError("empty calibration set")
     if good.size == 0:
+        if bad.size == 0:
+            raise ValueError("empty calibration set")
         return float(np.nextafter(bad.min(), -np.inf))
-    std = good.std(ddof=1) if good.size > 1 else 0.0
-    t = good.mean() + GOOD_Z * std
-    gmax = good.max()
-    if bad.size:
-        below = float(np.nextafter(bad.min(), -np.inf))
-        t = min(t, max(gmax, below))
-    return float(t)
+    med = float(np.median(good))
+    n = good.size
+    mad = float(np.median(np.abs(good - med)))
+    s = 1.4826 * mad * (n / (n - 0.8) if n > 1 else 1.0)
+    if not s > 0:                         # degenerate (identical goods): fall back to spread
+        s = float(good.std(ddof=1)) if n > 1 else 0.0
+    if not s > 0:
+        s = max(abs(med), 1.0) * 1e-3
+    lo, hi = med + Z_LO * s, med + Z_HI * s
+    if bad.size == 0:
+        return float(hi)
+    t = np.linspace(lo, hi, GRID)
+    fr = _norm_sf((t - med) / s)
+    esc = _norm_sf((bad[None, :] - t[:, None]) / s).mean(axis=1)   # P(defect score <= t), smoothed
+    cost = fr + esc
+    return float(t[int(np.argmin(cost))])

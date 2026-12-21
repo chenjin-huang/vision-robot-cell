@@ -13,13 +13,23 @@ The nearest-neighbour head is pinned to FP32 (`OBEY_PRECISION_CONSTRAINTS`, TF32
 `vrc.defect` imports only numpy, OpenCV, `tensorrt` and `cuda-bindings`. It does the resize on the CPU,
 one H2D copy, `execute_async_v3`, one D2H copy and a stream sync. No torch is imported.
 
-**Threshold (`calibrate`, only sets `self.threshold`).** Scores of the calibration goods are modelled
-as normal: t = mean + 2·std (ddof 1), which is about 2–3% false reject if the model holds. This keeps the
-threshold near the good side, so a new defect escapes only if it scores like a normal good part. It does not
-sit just below the lowest calibration defect: with k defects, that rule lets about 1 new defect in k+1 escape.
-The labelled defects are then used one way only: if some defects score below t, t is lowered to just below
-the lowest defect, but never below the highest calibration good. So no known good is rejected to catch a known defect.
+**Threshold (`calibrate`, only sets `self.threshold`; loop 2).** Loop 1 used mean + 2·std of the calibration
+goods with a floor at the highest calibration good. One outlying good could lift the threshold above
+several defects (and inflate the std). The loop-2 rule is robust to any single image and weighs both errors:
+1. Good model: centre = median, scale s = 1.4826·MAD with a small-sample factor n/(n−0.8). One outlier does not move either.
+2. Estimated false reject FR(t) = the normal tail above t. Estimated escape ESC(t) = the share of calibration defects
+   at or below t, smoothed with a Gaussian kernel of width s (so it moves gradually, not in 1/k jumps).
+3. t = argmin FR(t) + ESC(t) over the band [median + 1.645·s, median + 3·s]. The band bounds the modelled
+   false reject between about 0.1% and 5% (half the 10% limit). If the defects sit far above the goods, t stays near median + 3s.
+   If some defects reach into the good tail, t moves down, but never below the ~5% false-reject point.
+   It is never set at the edge of the defect scores, where about 1 new defect in k+1 escapes.
 `predict(x) = int(score(x) > t)`; `predict` before `calibrate` raises `RuntimeError`.
+
+**Backbone weights.** timm 1.0.32 default for `wide_resnet50_2`: `timm/wide_resnet50_2.racm_in1k`
+(HF snapshot 30f73aceaaa1911830a9795b83ab1908dba18719, `model.safetensors`), SHA-256
+`03b71d65fb2c73bb0de079a1781009f27a782ec481d2f64ab3bde9b1cdec3000`. Not torchvision's weights.
+
+**Precision.** The engine is TensorRT FP16, with the nearest-patch distance (head) kept in FP32.
 
 **Dev numbers (train-only, 10% of train/good held out; no test data seen).** Training (features, coreset,
 ONNX, engine build): metal_nut 25 s, transistor 26 s, screw 41 s. Score time over 1,000 calls after
@@ -27,8 +37,9 @@ ONNX, engine build): metal_nut 25 s, transistor 26 s, screw 41 s. Score time ove
 A painted synthetic scratch scored above every held-out good on metal_nut (all 22 held-out goods) and on 91% (transistor) and 97% (screw) of them. Smoke: OK.
 
 **Known weaknesses.**
-- The threshold's std comes from few calibration goods (about 7 for metal_nut), so it is noisy from split to split.
-  Good scores are often right-skewed, and a normal model then under-estimates the tail.
+- The good scale comes from few calibration goods (about 7 for metal_nut), so it is noisy from split to split.
+  Good scores are often right-skewed, and a normal model then under-estimates the false-reject tail.
+  The equal weighting of FR and ESC is a choice, not learned.
 - Image-level max-distance at 256² misses very small defects (screw tips, thin scratches). Screw is
   rotated freely, so many normal poses look new. Expect screw to be weak, as in the reference.
 - Logical/global defects (transistor "misplaced", metal_nut "flip"/"color") are caught only as far as they
