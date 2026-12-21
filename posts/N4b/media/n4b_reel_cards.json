@@ -6,6 +6,7 @@
  "credit": "MVTec AD, Bergmann et al., CVPR 2019, CC BY-NC-SA 4.0",
  "dataset_root": "~/data/mvtec_ad",
  "file_paths_note": "file is relative to dataset_root; no images are stored in the repo",
+ "mask_note": "mask = the dataset's ground-truth annotation, not the detector's output",
  "note": "Everything here is copied or derived from results/N4b/20261221T075211Z_seed359849570/: score, defect_type, label, n_eval_splits and n_mispredicted are copied from scores.csv; X, verdict and the selections are derived from them. X is re-derived from results.json per-split thresholds as a check.",
  "score_rule": "loop 2's rule: predicted defective iff score > the detector's threshold on that split",
  "X_definition": "X = number of the Y evaluation splits in which loop 2's rule flagged the image defective; good: X = n_mispredicted; defective: X = Y - n_mispredicted",
@@ -68,7 +69,8 @@
    "Y_eval_splits": 16,
    "n_mispredicted": 0,
    "verdict": "passed",
-   "card_text_rule_line": "loop 2 rule: flagged in 0 of 16 splits"
+   "card_text_rule_line": "loop 2 rule: flagged in 0 of 16 splits",
+   "mask": null
   },
   {
    "card": 2,
@@ -82,7 +84,9 @@
    "Y_eval_splits": 11,
    "n_mispredicted": 0,
    "verdict": "caught",
-   "card_text_rule_line": "loop 2 rule: flagged in 11 of 11 splits"
+   "card_text_rule_line": "loop 2 rule: flagged in 11 of 11 splits",
+   "mask": "metal_nut/ground_truth/flip/020_mask.png",
+   "mask_sha256": "bd17313ef0e64d5f53c73bda4d4d69633f8b318ea48fe831cae68ba3e5cc6303"
   },
   {
    "card": 3,
@@ -96,7 +100,9 @@
    "Y_eval_splits": 17,
    "n_mispredicted": 16,
    "verdict": "escaped",
-   "card_text_rule_line": "loop 2 rule: flagged in 1 of 17 splits"
+   "card_text_rule_line": "loop 2 rule: flagged in 1 of 17 splits",
+   "mask": "metal_nut/ground_truth/color/004_mask.png",
+   "mask_sha256": "e9cb0450cbeb1f5fbe6895ece89f098cbcdbcfa454ab62e6ac2b7a83c198aade"
   },
   {
    "card": 4,
@@ -110,7 +116,8 @@
    "Y_eval_splits": 16,
    "n_mispredicted": 0,
    "verdict": "passed",
-   "card_text_rule_line": "loop 2 rule: flagged in 0 of 16 splits"
+   "card_text_rule_line": "loop 2 rule: flagged in 0 of 16 splits",
+   "mask": null
   },
   {
    "card": 5,
@@ -124,7 +131,8 @@
    "Y_eval_splits": 13,
    "n_mispredicted": 13,
    "verdict": "false reject",
-   "card_text_rule_line": "loop 2 rule: flagged in 13 of 13 splits"
+   "card_text_rule_line": "loop 2 rule: flagged in 13 of 13 splits",
+   "mask": null
   },
   {
    "card": 6,
@@ -138,7 +146,9 @@
    "Y_eval_splits": 11,
    "n_mispredicted": 0,
    "verdict": "caught",
-   "card_text_rule_line": "loop 2 rule: flagged in 11 of 11 splits"
+   "card_text_rule_line": "loop 2 rule: flagged in 11 of 11 splits",
+   "mask": "transistor/ground_truth/cut_lead/000_mask.png",
+   "mask_sha256": "43f3f593a5f234f4f7683d896f085b162c8aa7ac4a43e09ca39de0e5cd747c2e"
   },
   {
    "card": 7,
@@ -152,7 +162,9 @@
    "Y_eval_splits": 17,
    "n_mispredicted": 17,
    "verdict": "escaped",
-   "card_text_rule_line": "loop 2 rule: flagged in 0 of 17 splits"
+   "card_text_rule_line": "loop 2 rule: flagged in 0 of 17 splits",
+   "mask": "transistor/ground_truth/misplaced/002_mask.png",
+   "mask_sha256": "d18f54400c28b0572bedfc54b24ab4f83c73ff6e5502322f27b752261059d625"
   }
  ],
  "checks": {

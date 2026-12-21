@@ -2,7 +2,10 @@
 
 Reads loop 2's gate run (read-only), results/N4b/20261221T075211Z_seed359849570/ (scores.csv, results.json,
 failure_report.md), and writes posts/N4b/media/n4b_reel_cards.json with seven cards in a fixed order.
-No dataset access is needed and no images are copied: cards hold file paths relative to the dataset root.
+No images are copied: cards hold file paths relative to the dataset root.
+Defective cards also carry `mask` (the dataset's ground-truth mask, path relative to dataset_root) and its
+sha256; good cards have mask null. The dataset is read only to verify each mask exists, matches its image's size,
+and to hash it. The mask is the dataset's annotation, not the detector's output.
 
 Per card: file, truth, defect_type, loop 2 score, Y = n_eval_splits, X = splits where loop 2's rule flagged the image
 defective (good: X = n_mispredicted; defective: X = Y - n_mispredicted), and a majority verdict.
@@ -14,14 +17,22 @@ Usage:  python eval/N4b/export_reel_cards.py
 from __future__ import annotations
 
 import csv
+import hashlib
 import json
 import sys
 from pathlib import Path
+
+import numpy as np
+from PIL import Image
 
 REPO = Path(__file__).resolve().parents[2]
 RUN_ID = "20261221T075211Z_seed359849570"
 RUN = REPO / "results" / "N4b" / RUN_ID
 OUT = REPO / "posts" / "N4b" / "media" / "n4b_reel_cards.json"
+DATASET_ROOT = Path("~/data/mvtec_ad").expanduser()
+MASK_NOTE = "mask = the dataset's ground-truth annotation, not the detector's output"
+EXPECTED_MASKS = {"metal_nut/ground_truth/flip/020_mask.png", "metal_nut/ground_truth/color/004_mask.png",
+                  "transistor/ground_truth/cut_lead/000_mask.png", "transistor/ground_truth/misplaced/002_mask.png"}
 CREDIT = "MVTec AD, Bergmann et al., CVPR 2019, CC BY-NC-SA 4.0"
 FIXED = {"metal_nut": "metal_nut/test/color/004.png", "transistor_good": "transistor/test/good/014.png",
          "transistor_def": "transistor/test/misplaced/002.png"}
@@ -45,6 +56,24 @@ def verdict(label: int, x: int, y: int) -> str:
     if label == 0:
         return "passed" if 2 * x < y else "false reject"
     return "caught" if 2 * x > y else "escaped"
+
+
+def mask_info(file: str, label: int) -> dict:
+    """Ground-truth mask for a defective image: path, sha256, foreground pixel count; checks size match."""
+    if label == 0:
+        return {"mask": None}
+    cat, test, dtype, name = file.split("/")
+    assert test == "test" and name.endswith(".png"), file
+    rel = f"{cat}/ground_truth/{dtype}/{name[:-4]}_mask.png"
+    mp, ip = DATASET_ROOT / rel, DATASET_ROOT / file
+    assert mp.is_file(), rel
+    data = mp.read_bytes()
+    with Image.open(mp) as m, Image.open(ip) as im:
+        assert m.size == im.size, (rel, m.size, im.size)
+        arr = np.asarray(m.convert("L"))
+        size = m.size
+    return {"mask": rel, "mask_sha256": hashlib.sha256(data).hexdigest(),
+            "_fg_px": int((arr > 0).sum()), "_size": size}
 
 
 def median_pick(rows: list[dict]) -> tuple[dict, int]:
@@ -110,6 +139,9 @@ def main() -> None:
                       "score": r["score"], "X_flagged_defective": r["X"], "Y_eval_splits": r["Y"],
                       "n_mispredicted": r["n_mispredicted"], "verdict": verdict(r["label"], r["X"], r["Y"]),
                       "card_text_rule_line": f"loop 2 rule: flagged in {r['X']} of {r['Y']} splits"})
+        cards[-1].update(mask_info(r["file"], r["label"]))
+    mask_stats = {c["mask"]: (c.pop("_fg_px"), c.pop("_size")) for c in cards if c["mask"] is not None}
+    assert set(mask_stats) == EXPECTED_MASKS, sorted(mask_stats)
 
     xcheck = []
     for f_, (esc, y) in EXPECTED_FAILURE_REPORT.items():
@@ -129,6 +161,7 @@ def main() -> None:
         "credit": CREDIT,
         "dataset_root": "~/data/mvtec_ad",
         "file_paths_note": "file is relative to dataset_root; no images are stored in the repo",
+        "mask_note": MASK_NOTE,
         "note": ("Everything here is copied or derived from results/N4b/" + RUN_ID + "/: score, defect_type, "
                  "label, n_eval_splits and n_mispredicted are copied from scores.csv; X, verdict and the selections "
                  "are derived from them. X is re-derived from results.json per-split thresholds as a check."),
@@ -155,6 +188,8 @@ def main() -> None:
               f"{c['X_flagged_defective']}/{c['Y_eval_splits']}", c["verdict"])
     print(json.dumps(selection, indent=1))
     print(json.dumps(xcheck))
+    for m_, (fg, sz) in mask_stats.items():
+        print(f"mask {m_}: size {sz[0]}x{sz[1]} (matches image), foreground px {fg}")
     if not all_ok:
         sys.exit("CHECK FAILED")
 
