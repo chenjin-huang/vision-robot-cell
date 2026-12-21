@@ -1,0 +1,177 @@
+{
+ "title": "N4b Reel cards (illustration only, not gate data; N4b closed as FAIL after 2 loops)",
+ "source_run": "results/N4b/20261221T075211Z_seed359849570",
+ "run_id": "20261221T075211Z_seed359849570",
+ "loop": 2,
+ "credit": "MVTec AD, Bergmann et al., CVPR 2019, CC BY-NC-SA 4.0",
+ "dataset_root": "~/data/mvtec_ad",
+ "file_paths_note": "file is relative to dataset_root; no images are stored in the repo",
+ "note": "Everything here is copied or derived from results/N4b/20261221T075211Z_seed359849570/: score, defect_type, label, n_eval_splits and n_mispredicted are copied from scores.csv; X, verdict and the selections are derived from them. X is re-derived from results.json per-split thresholds as a check.",
+ "score_rule": "loop 2's rule: predicted defective iff score > the detector's threshold on that split",
+ "X_definition": "X = number of the Y evaluation splits in which loop 2's rule flagged the image defective; good: X = n_mispredicted; defective: X = Y - n_mispredicted",
+ "Y_definition": "Y = n_eval_splits, the number of the 20 splits whose evaluation part contained the image",
+ "selection_rules": {
+  "typical_good": "Typical good part: the good test image of the category whose loop 2 score is the median of the category's good-image scores; with an even count, the lower of the two middle images; ties broken by file name (images sorted by (score, file), index (n-1)//2).",
+  "clearly_caught_defective": "Clearly caught defective: among the category's defective test images that loop 2's rule flagged defective in every split they were evaluated in (X = Y, n_mispredicted = 0), the one whose score is the median of that group; with an even count, the lower of the two middle images; ties broken by file name (sorted by (score, file), index (n-1)//2)."
+ },
+ "verdict_rule": "Majority outcome over the Y splits the image was evaluated in. Good: 'passed' if X < Y/2, 'false reject' if X > Y/2. Defective: 'caught' if X > Y/2, 'escaped' if X < Y/2. 'mixed' if X = Y/2 exactly.",
+ "selection": {
+  "metal_nut": {
+   "typical_good": {
+    "file": "metal_nut/test/good/006.png",
+    "score": 35.47926712036133,
+    "group_size": 22,
+    "median_index_0based": 10,
+    "group_score_min": 31.33515739440918,
+    "group_score_max": 39.990570068359375
+   },
+   "clearly_caught_defective": {
+    "file": "metal_nut/test/flip/020.png",
+    "score": 54.66699981689453,
+    "group_size": 87,
+    "n_defective_total": 93,
+    "median_index_0based": 43,
+    "group_score_min": 43.8891487121582,
+    "group_score_max": 62.06529235839844
+   }
+  },
+  "transistor": {
+   "typical_good": {
+    "file": "transistor/test/good/006.png",
+    "score": 34.40454864501953,
+    "group_size": 60,
+    "median_index_0based": 29,
+    "group_score_min": 30.546630859375,
+    "group_score_max": 44.48823165893555
+   },
+   "clearly_caught_defective": {
+    "file": "transistor/test/cut_lead/000.png",
+    "score": 48.375152587890625,
+    "group_size": 36,
+    "n_defective_total": 40,
+    "median_index_0based": 17,
+    "group_score_min": 45.06745147705078,
+    "group_score_max": 69.23619079589844
+   }
+  }
+ },
+ "cards": [
+  {
+   "card": 1,
+   "role": "typical good metal_nut",
+   "category": "metal_nut",
+   "file": "metal_nut/test/good/006.png",
+   "truth": "good",
+   "defect_type": "good",
+   "score": 35.47926712036133,
+   "X_flagged_defective": 0,
+   "Y_eval_splits": 16,
+   "n_mispredicted": 0,
+   "verdict": "passed",
+   "card_text_rule_line": "loop 2 rule: flagged in 0 of 16 splits"
+  },
+  {
+   "card": 2,
+   "role": "clearly caught defective metal_nut",
+   "category": "metal_nut",
+   "file": "metal_nut/test/flip/020.png",
+   "truth": "defective",
+   "defect_type": "flip",
+   "score": 54.66699981689453,
+   "X_flagged_defective": 11,
+   "Y_eval_splits": 11,
+   "n_mispredicted": 0,
+   "verdict": "caught",
+   "card_text_rule_line": "loop 2 rule: flagged in 11 of 11 splits"
+  },
+  {
+   "card": 3,
+   "role": "fixed: metal_nut color/004",
+   "category": "metal_nut",
+   "file": "metal_nut/test/color/004.png",
+   "truth": "defective",
+   "defect_type": "color",
+   "score": 38.36880874633789,
+   "X_flagged_defective": 1,
+   "Y_eval_splits": 17,
+   "n_mispredicted": 16,
+   "verdict": "escaped",
+   "card_text_rule_line": "loop 2 rule: flagged in 1 of 17 splits"
+  },
+  {
+   "card": 4,
+   "role": "typical good transistor",
+   "category": "transistor",
+   "file": "transistor/test/good/006.png",
+   "truth": "good",
+   "defect_type": "good",
+   "score": 34.40454864501953,
+   "X_flagged_defective": 0,
+   "Y_eval_splits": 16,
+   "n_mispredicted": 0,
+   "verdict": "passed",
+   "card_text_rule_line": "loop 2 rule: flagged in 0 of 16 splits"
+  },
+  {
+   "card": 5,
+   "role": "fixed: transistor good/014",
+   "category": "transistor",
+   "file": "transistor/test/good/014.png",
+   "truth": "good",
+   "defect_type": "good",
+   "score": 44.48823165893555,
+   "X_flagged_defective": 13,
+   "Y_eval_splits": 13,
+   "n_mispredicted": 13,
+   "verdict": "false reject",
+   "card_text_rule_line": "loop 2 rule: flagged in 13 of 13 splits"
+  },
+  {
+   "card": 6,
+   "role": "clearly caught defective transistor",
+   "category": "transistor",
+   "file": "transistor/test/cut_lead/000.png",
+   "truth": "defective",
+   "defect_type": "cut_lead",
+   "score": 48.375152587890625,
+   "X_flagged_defective": 11,
+   "Y_eval_splits": 11,
+   "n_mispredicted": 0,
+   "verdict": "caught",
+   "card_text_rule_line": "loop 2 rule: flagged in 11 of 11 splits"
+  },
+  {
+   "card": 7,
+   "role": "fixed: transistor misplaced/002",
+   "category": "transistor",
+   "file": "transistor/test/misplaced/002.png",
+   "truth": "defective",
+   "defect_type": "misplaced",
+   "score": 36.70286178588867,
+   "X_flagged_defective": 0,
+   "Y_eval_splits": 17,
+   "n_mispredicted": 17,
+   "verdict": "escaped",
+   "card_text_rule_line": "loop 2 rule: flagged in 0 of 17 splits"
+  }
+ ],
+ "checks": {
+  "all_pass": true,
+  "X_rederived_from_results_json_thresholds_mismatches": [],
+  "failure_report_cross_check": [
+   {
+    "file": "metal_nut/test/color/004.png",
+    "failure_report_escaped_of_evaluated": "16 / 17",
+    "export_X_of_Y": "1 / 17",
+    "match": true
+   },
+   {
+    "file": "transistor/test/misplaced/002.png",
+    "failure_report_escaped_of_evaluated": "17 / 17",
+    "export_X_of_Y": "0 / 17",
+    "match": true
+   }
+  ],
+  "failure_report_table_rows_found": true
+ }
+}
