@@ -54,7 +54,7 @@ The builder agent wrote a PatchCore-style detector:
 | AUROC, loop 1 / loop 2 | 0.9979 / 0.9974 | 0.9943 / 0.9949 |
 | Reference PatchCore (PyTorch) on the same splits | 0.9985 / 0.9981 | 0.9934 / 0.9939 |
 | Median time per image | **3.84 ms** | **3.34–3.46 ms** |
-| 99th percentile | 3.74–4.13 ms across both | |
+| 99th percentile | 4.06–4.13 ms | 3.74–3.81 ms |
 
 Every image is timed from a NumPy array in memory to the returned score, preprocessing and GPU copies included. Calibration honesty, the no-PyTorch check and reproducibility passed in every category on both runs.
 
@@ -87,7 +87,9 @@ Both are inside the limits, so the gap is in where the threshold was put, not in
 **The underlying difficulty is how little a split gives `calibrate()`.**
 - **metal_nut:** 7 good images and 29 defective ones per split.
 - **transistor:** 18 good and 12 defective.
-- **The hard images:** each gated category has one defective image that escapes almost every time, even at the best threshold (`metal_nut/test/color/004.png`, `transistor/test/misplaced/002.png`).
+- **The hard images:** each gated category has one defective image that the scores can't separate.
+  - `transistor/test/misplaced/002.png` escaped every time it was evaluated under the builder's rules: 15 of 15 splits in loop 1, 17 of 17 in loop 2.
+  - `metal_nut/test/color/004.png` escaped most of the time, and still in 13 of the 17 splits it was evaluated in at the best threshold in loop 2.
   - On its own, the transistor one is about 3% escape, which the 4% limit was set to allow (Decision 15).
   - The limit allows 22 escapes over the 20 splits, and this one image used 15 (loop 1) and 17 (loop 2). That left room for only 5–7 more. Neither rule was that precise from so few examples.
 
@@ -109,10 +111,18 @@ So screw stays in every run and report, but it is not gated (Decision 13). The b
 
 ## Other things the stress set showed (not gated)
 - **Rotating a transistor ±5°** pushed almost every good part over the threshold (96.67% false reject in loop 2).
-  - **Why:** that category's "misplaced" defect is a rotated or shifted part, so the detector is right to be sensitive. As the spec notes, a rotated transistor may count as "misplaced", so the ground truth there is unclear; the score shift is the main number (the median good score moved 7.59–8.47 above its previous level, past the threshold).
+  - **Why:** that category's "misplaced" defect is a rotated or shifted part, so the detector may well be right to be sensitive. As the spec notes, a rotated transistor may count as "misplaced", so the ground truth there is unclear; the score shift is the main number (the median good score moved 7.59–8.47 above its previous level, past the threshold).
   - **The cost:** a real line would need the parts fixtured.
 - **JPEG quality 50** raised false rejects to 15.00% on transistor and 22.73% on metal_nut (loop 2).
 - **Unknown parts:** every good image from the other two categories was flagged as defective. Nothing unknown gets waved through.
+- **A threshold from good parts only** (the highest good score in the calibration split, no defects used):
+
+| Good-only threshold, loop 1 / loop 2 | Escape | False reject |
+| --- | --- | --- |
+| metal_nut | 0.70% / 1.09% | 15.67% / 17.00% |
+| transistor | 4.82% / 5.36% | 7.98% / 5.00% |
+
+  On metal_nut it catches more defects but throws away far too many good parts. On transistor it lets more defects through than the 4% limit.
 
 ## How it was built
 - **I** wrote the spec. I changed it once, after the evaluator's self-test and before the builder started: screw reported only, "near the thresholds" judged at the best threshold, and transistor's escape limit raised to 4%. Then I froze the thresholds.
@@ -129,7 +139,9 @@ So screw stays in every run and report, but it is not gated (Decision 13). The b
 ## What's next
 I stopped at the two loops I had set (Decision 4) and didn't change the limits after the builder had submitted (Decision 3).
 
-A possible follow-up, not started: set the threshold from a larger set of good parts held out of training, instead of a few labelled test images per split. It would be a new milestone with its own spec.
+The good-only stress result shows why the split size matters. With only 7–18 good images per split, even a threshold set from good parts alone is too noisy: one high or low good score moves it a long way.
+
+A possible follow-up, not started: set the threshold from hundreds of good parts held out of training, instead of a few labelled test images per split. It would be a new milestone with its own spec.
 
 Code, spec and both gate results: https://github.com/chenjin-huang/vision-robot-cell
 Results: `results/N4b/20261221T074047Z_seed189134749/` (loop 1) and `results/N4b/20261221T075211Z_seed359849570/` (loop 2)
