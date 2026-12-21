@@ -1,0 +1,20 @@
+{
+ "metal_nut": {
+  "kind": "engine",
+  "files": {
+   "model.engine": "38e74cee1667abf55c06580d6df3e148f60581dd4216ca408f16d6bbcbeadc5c"
+  }
+ },
+ "screw": {
+  "kind": "engine",
+  "files": {
+   "model.engine": "7e7a6bcabc882842293bb3949b2d6605256a284d783b32f308d369d0bcb6272d"
+  }
+ },
+ "transistor": {
+  "kind": "engine",
+  "files": {
+   "model.engine": "0a916fd57932fac73b38620e8096a8bc4d457f5c41927778f4f55528a854c1d8"
+  }
+ }
+}
