@@ -1,0 +1,3199 @@
+{
+ "title": "N4b post chart data (illustration only, not gate data; N4b closed as FAIL after 2 loops)",
+ "source_runs": {
+  "loop1": "results/N4b/20261221T074047Z_seed189134749",
+  "loop2": "results/N4b/20261221T075211Z_seed359849570"
+ },
+ "credit": "MVTec AD, Bergmann et al., CVPR 2019, CC BY-NC-SA 4.0",
+ "note": "Scores are copied from scores.csv of each gate run; report_md_totals are copied from report.md. Rule thresholds are inferred intervals: the detector's internal threshold is not saved, so it is inferred from its predictions on each split's evaluation images (lower = highest eval score predicted good, upper = lowest eval score predicted defective); the true threshold lies in [lower, upper). Best thresholds (10% false-reject limit, common.best_threshold, an oracle on the evaluation split, not a deployable rule) are given as the interval between the highest eval score let through and the next eval score up. The engine was rebuilt for loop 2, so the per-image scores differ slightly between loops. Gated categories only (metal_nut, transistor).",
+ "rule_threshold_label": "inferred from predictions",
+ "best_threshold_label": "best threshold at 10% false-reject limit (oracle on the evaluation split)",
+ "score_rule": "predicted defective iff score > threshold",
+ "categories": [
+  "metal_nut",
+  "transistor"
+ ],
+ "score_diff_note": "max |score_loop1 - score_loop2| per gated category; metal_nut scores are identical in both runs although the engine file hash differs; the larger difference (about 0.13) is in screw, which is not gated and not exported",
+ "n_splits": 20,
+ "false_reject_limit": 0.1,
+ "escape_limits": {
+  "metal_nut": 0.02,
+  "transistor": 0.04
+ },
+ "checks": {
+  "all_pass": true,
+  "per_loop_category": [
+   {
+    "loop": "loop1",
+    "category": "metal_nut",
+    "best_threshold_10pct_rederived": {
+     "escapes": 11,
+     "defective": 1280,
+     "false_rejects": 11,
+     "good": 300,
+     "escape_rate": "0.86%",
+     "false_reject_rate": "3.67%"
+    },
+    "best_threshold_matches_report_md": true,
+    "best_threshold_matches_results_json": true,
+    "best_threshold_matches_common_best_threshold": true,
+    "rule_threshold_rederived": {
+     "escapes": 14,
+     "false_rejects": 29,
+     "splits_mismatching_results_json": 0
+    },
+    "rule_threshold_matches_report_md_and_results_json": true,
+    "splits_regenerated_match_scores_csv": true
+   },
+   {
+    "loop": "loop1",
+    "category": "transistor",
+    "best_threshold_10pct_rederived": {
+     "escapes": 12,
+     "defective": 560,
+     "false_rejects": 37,
+     "good": 840,
+     "escape_rate": "2.14%",
+     "false_reject_rate": "4.40%"
+    },
+    "best_threshold_matches_report_md": true,
+    "best_threshold_matches_results_json": true,
+    "best_threshold_matches_common_best_threshold": true,
+    "rule_threshold_rederived": {
+     "escapes": 32,
+     "false_rejects": 48,
+     "splits_mismatching_results_json": 0
+    },
+    "rule_threshold_matches_report_md_and_results_json": true,
+    "splits_regenerated_match_scores_csv": true
+   },
+   {
+    "loop": "loop2",
+    "category": "metal_nut",
+    "best_threshold_10pct_rederived": {
+     "escapes": 13,
+     "defective": 1280,
+     "false_rejects": 15,
+     "good": 300,
+     "escape_rate": "1.02%",
+     "false_reject_rate": "5.00%"
+    },
+    "best_threshold_matches_report_md": true,
+    "best_threshold_matches_results_json": true,
+    "best_threshold_matches_common_best_threshold": true,
+    "rule_threshold_rederived": {
+     "escapes": 33,
+     "false_rejects": 12,
+     "splits_mismatching_results_json": 0
+    },
+    "rule_threshold_matches_report_md_and_results_json": true,
+    "splits_regenerated_match_scores_csv": true
+   },
+   {
+    "loop": "loop2",
+    "category": "transistor",
+    "best_threshold_10pct_rederived": {
+     "escapes": 14,
+     "defective": 560,
+     "false_rejects": 26,
+     "good": 840,
+     "escape_rate": "2.50%",
+     "false_reject_rate": "3.10%"
+    },
+    "best_threshold_matches_report_md": true,
+    "best_threshold_matches_results_json": true,
+    "best_threshold_matches_common_best_threshold": true,
+    "rule_threshold_rederived": {
+     "escapes": 32,
+     "false_rejects": 23,
+     "splits_mismatching_results_json": 0
+    },
+    "rule_threshold_matches_report_md_and_results_json": true,
+    "splits_regenerated_match_scores_csv": true
+   }
+  ]
+ },
+ "images": {
+  "metal_nut": [
+   {
+    "file": "metal_nut/test/bent/000.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 54.475799560546875,
+    "score_loop2": 54.475799560546875
+   },
+   {
+    "file": "metal_nut/test/bent/001.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 54.80632781982422,
+    "score_loop2": 54.80632781982422
+   },
+   {
+    "file": "metal_nut/test/bent/002.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 51.37221145629883,
+    "score_loop2": 51.37221145629883
+   },
+   {
+    "file": "metal_nut/test/bent/003.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 56.101287841796875,
+    "score_loop2": 56.101287841796875
+   },
+   {
+    "file": "metal_nut/test/bent/004.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 54.94382858276367,
+    "score_loop2": 54.94382858276367
+   },
+   {
+    "file": "metal_nut/test/bent/005.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 57.147422790527344,
+    "score_loop2": 57.147422790527344
+   },
+   {
+    "file": "metal_nut/test/bent/006.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 48.689998626708984,
+    "score_loop2": 48.689998626708984
+   },
+   {
+    "file": "metal_nut/test/bent/007.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 39.79459762573242,
+    "score_loop2": 39.79459762573242
+   },
+   {
+    "file": "metal_nut/test/bent/008.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 53.99658203125,
+    "score_loop2": 53.99658203125
+   },
+   {
+    "file": "metal_nut/test/bent/009.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 59.21054458618164,
+    "score_loop2": 59.21054458618164
+   },
+   {
+    "file": "metal_nut/test/bent/010.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 58.21357345581055,
+    "score_loop2": 58.21357345581055
+   },
+   {
+    "file": "metal_nut/test/bent/011.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 59.61255645751953,
+    "score_loop2": 59.61255645751953
+   },
+   {
+    "file": "metal_nut/test/bent/012.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 58.67917251586914,
+    "score_loop2": 58.67917251586914
+   },
+   {
+    "file": "metal_nut/test/bent/013.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 53.012413024902344,
+    "score_loop2": 53.012413024902344
+   },
+   {
+    "file": "metal_nut/test/bent/014.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 48.916133880615234,
+    "score_loop2": 48.916133880615234
+   },
+   {
+    "file": "metal_nut/test/bent/015.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 51.74563217163086,
+    "score_loop2": 51.74563217163086
+   },
+   {
+    "file": "metal_nut/test/bent/016.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 56.86061477661133,
+    "score_loop2": 56.86061477661133
+   },
+   {
+    "file": "metal_nut/test/bent/017.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 56.922855377197266,
+    "score_loop2": 56.922855377197266
+   },
+   {
+    "file": "metal_nut/test/bent/018.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 53.27323532104492,
+    "score_loop2": 53.27323532104492
+   },
+   {
+    "file": "metal_nut/test/bent/019.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 56.86840057373047,
+    "score_loop2": 56.86840057373047
+   },
+   {
+    "file": "metal_nut/test/bent/020.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 59.27188491821289,
+    "score_loop2": 59.27188491821289
+   },
+   {
+    "file": "metal_nut/test/bent/021.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 62.06529235839844,
+    "score_loop2": 62.06529235839844
+   },
+   {
+    "file": "metal_nut/test/bent/022.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 50.36977005004883,
+    "score_loop2": 50.36977005004883
+   },
+   {
+    "file": "metal_nut/test/bent/023.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 54.39751052856445,
+    "score_loop2": 54.39751052856445
+   },
+   {
+    "file": "metal_nut/test/bent/024.png",
+    "label": 1,
+    "defect_type": "bent",
+    "score_loop1": 59.4161376953125,
+    "score_loop2": 59.4161376953125
+   },
+   {
+    "file": "metal_nut/test/color/000.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 48.85768508911133,
+    "score_loop2": 48.85768508911133
+   },
+   {
+    "file": "metal_nut/test/color/001.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 43.36437225341797,
+    "score_loop2": 43.36437225341797
+   },
+   {
+    "file": "metal_nut/test/color/002.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 51.14572525024414,
+    "score_loop2": 51.14572525024414
+   },
+   {
+    "file": "metal_nut/test/color/003.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 57.38516616821289,
+    "score_loop2": 57.38516616821289
+   },
+   {
+    "file": "metal_nut/test/color/004.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 38.36880874633789,
+    "score_loop2": 38.36880874633789
+   },
+   {
+    "file": "metal_nut/test/color/005.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 43.338253021240234,
+    "score_loop2": 43.338253021240234
+   },
+   {
+    "file": "metal_nut/test/color/006.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 54.06201171875,
+    "score_loop2": 54.06201171875
+   },
+   {
+    "file": "metal_nut/test/color/007.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 51.49310302734375,
+    "score_loop2": 51.49310302734375
+   },
+   {
+    "file": "metal_nut/test/color/008.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 52.63005828857422,
+    "score_loop2": 52.63005828857422
+   },
+   {
+    "file": "metal_nut/test/color/009.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 54.962677001953125,
+    "score_loop2": 54.962677001953125
+   },
+   {
+    "file": "metal_nut/test/color/010.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 47.096946716308594,
+    "score_loop2": 47.096946716308594
+   },
+   {
+    "file": "metal_nut/test/color/011.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 56.51353454589844,
+    "score_loop2": 56.51353454589844
+   },
+   {
+    "file": "metal_nut/test/color/012.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 47.198177337646484,
+    "score_loop2": 47.198177337646484
+   },
+   {
+    "file": "metal_nut/test/color/013.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 49.4212532043457,
+    "score_loop2": 49.4212532043457
+   },
+   {
+    "file": "metal_nut/test/color/014.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 55.82098388671875,
+    "score_loop2": 55.82098388671875
+   },
+   {
+    "file": "metal_nut/test/color/015.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 46.65892028808594,
+    "score_loop2": 46.65892028808594
+   },
+   {
+    "file": "metal_nut/test/color/016.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 45.74678039550781,
+    "score_loop2": 45.74678039550781
+   },
+   {
+    "file": "metal_nut/test/color/017.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 48.09775924682617,
+    "score_loop2": 48.09775924682617
+   },
+   {
+    "file": "metal_nut/test/color/018.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 43.3952751159668,
+    "score_loop2": 43.3952751159668
+   },
+   {
+    "file": "metal_nut/test/color/019.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 45.97734832763672,
+    "score_loop2": 45.97734832763672
+   },
+   {
+    "file": "metal_nut/test/color/020.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 52.5229377746582,
+    "score_loop2": 52.5229377746582
+   },
+   {
+    "file": "metal_nut/test/color/021.png",
+    "label": 1,
+    "defect_type": "color",
+    "score_loop1": 48.76487731933594,
+    "score_loop2": 48.76487731933594
+   },
+   {
+    "file": "metal_nut/test/flip/000.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 59.3962287902832,
+    "score_loop2": 59.3962287902832
+   },
+   {
+    "file": "metal_nut/test/flip/001.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 59.03728485107422,
+    "score_loop2": 59.03728485107422
+   },
+   {
+    "file": "metal_nut/test/flip/002.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 56.468292236328125,
+    "score_loop2": 56.468292236328125
+   },
+   {
+    "file": "metal_nut/test/flip/003.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 56.15089416503906,
+    "score_loop2": 56.15089416503906
+   },
+   {
+    "file": "metal_nut/test/flip/004.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 56.60163497924805,
+    "score_loop2": 56.60163497924805
+   },
+   {
+    "file": "metal_nut/test/flip/005.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 58.46400451660156,
+    "score_loop2": 58.46400451660156
+   },
+   {
+    "file": "metal_nut/test/flip/006.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 57.17333221435547,
+    "score_loop2": 57.17333221435547
+   },
+   {
+    "file": "metal_nut/test/flip/007.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 58.7193489074707,
+    "score_loop2": 58.7193489074707
+   },
+   {
+    "file": "metal_nut/test/flip/008.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 58.82163619995117,
+    "score_loop2": 58.82163619995117
+   },
+   {
+    "file": "metal_nut/test/flip/009.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 58.634891510009766,
+    "score_loop2": 58.634891510009766
+   },
+   {
+    "file": "metal_nut/test/flip/010.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 55.7203369140625,
+    "score_loop2": 55.7203369140625
+   },
+   {
+    "file": "metal_nut/test/flip/011.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 55.36688995361328,
+    "score_loop2": 55.36688995361328
+   },
+   {
+    "file": "metal_nut/test/flip/012.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 57.07489776611328,
+    "score_loop2": 57.07489776611328
+   },
+   {
+    "file": "metal_nut/test/flip/013.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 57.856502532958984,
+    "score_loop2": 57.856502532958984
+   },
+   {
+    "file": "metal_nut/test/flip/014.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 58.37269592285156,
+    "score_loop2": 58.37269592285156
+   },
+   {
+    "file": "metal_nut/test/flip/015.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 59.02888488769531,
+    "score_loop2": 59.02888488769531
+   },
+   {
+    "file": "metal_nut/test/flip/016.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 57.07184600830078,
+    "score_loop2": 57.07184600830078
+   },
+   {
+    "file": "metal_nut/test/flip/017.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 55.86176300048828,
+    "score_loop2": 55.86176300048828
+   },
+   {
+    "file": "metal_nut/test/flip/018.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 56.643157958984375,
+    "score_loop2": 56.643157958984375
+   },
+   {
+    "file": "metal_nut/test/flip/019.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 59.24512481689453,
+    "score_loop2": 59.24512481689453
+   },
+   {
+    "file": "metal_nut/test/flip/020.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 54.66699981689453,
+    "score_loop2": 54.66699981689453
+   },
+   {
+    "file": "metal_nut/test/flip/021.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 56.21369552612305,
+    "score_loop2": 56.21369552612305
+   },
+   {
+    "file": "metal_nut/test/flip/022.png",
+    "label": 1,
+    "defect_type": "flip",
+    "score_loop1": 56.59626007080078,
+    "score_loop2": 56.59626007080078
+   },
+   {
+    "file": "metal_nut/test/good/000.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 33.91948318481445,
+    "score_loop2": 33.91948318481445
+   },
+   {
+    "file": "metal_nut/test/good/001.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 32.838470458984375,
+    "score_loop2": 32.838470458984375
+   },
+   {
+    "file": "metal_nut/test/good/002.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 35.956871032714844,
+    "score_loop2": 35.956871032714844
+   },
+   {
+    "file": "metal_nut/test/good/003.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 31.33515739440918,
+    "score_loop2": 31.33515739440918
+   },
+   {
+    "file": "metal_nut/test/good/004.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 33.86963653564453,
+    "score_loop2": 33.86963653564453
+   },
+   {
+    "file": "metal_nut/test/good/005.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 36.61155319213867,
+    "score_loop2": 36.61155319213867
+   },
+   {
+    "file": "metal_nut/test/good/006.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 35.47926712036133,
+    "score_loop2": 35.47926712036133
+   },
+   {
+    "file": "metal_nut/test/good/007.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 39.067535400390625,
+    "score_loop2": 39.067535400390625
+   },
+   {
+    "file": "metal_nut/test/good/008.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 37.41255569458008,
+    "score_loop2": 37.41255569458008
+   },
+   {
+    "file": "metal_nut/test/good/009.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 35.912628173828125,
+    "score_loop2": 35.912628173828125
+   },
+   {
+    "file": "metal_nut/test/good/010.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 36.33877944946289,
+    "score_loop2": 36.33877944946289
+   },
+   {
+    "file": "metal_nut/test/good/011.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 38.53289794921875,
+    "score_loop2": 38.53289794921875
+   },
+   {
+    "file": "metal_nut/test/good/012.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 34.384273529052734,
+    "score_loop2": 34.384273529052734
+   },
+   {
+    "file": "metal_nut/test/good/013.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 36.3572883605957,
+    "score_loop2": 36.3572883605957
+   },
+   {
+    "file": "metal_nut/test/good/014.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 35.73226547241211,
+    "score_loop2": 35.73226547241211
+   },
+   {
+    "file": "metal_nut/test/good/015.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 35.23426055908203,
+    "score_loop2": 35.23426055908203
+   },
+   {
+    "file": "metal_nut/test/good/016.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 39.990570068359375,
+    "score_loop2": 39.990570068359375
+   },
+   {
+    "file": "metal_nut/test/good/017.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 36.43918991088867,
+    "score_loop2": 36.43918991088867
+   },
+   {
+    "file": "metal_nut/test/good/018.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 32.537193298339844,
+    "score_loop2": 32.537193298339844
+   },
+   {
+    "file": "metal_nut/test/good/019.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 32.5987663269043,
+    "score_loop2": 32.5987663269043
+   },
+   {
+    "file": "metal_nut/test/good/020.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 34.938602447509766,
+    "score_loop2": 34.938602447509766
+   },
+   {
+    "file": "metal_nut/test/good/021.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 33.82989501953125,
+    "score_loop2": 33.82989501953125
+   },
+   {
+    "file": "metal_nut/test/scratch/000.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 40.93682098388672,
+    "score_loop2": 40.93682098388672
+   },
+   {
+    "file": "metal_nut/test/scratch/001.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 46.19733428955078,
+    "score_loop2": 46.19733428955078
+   },
+   {
+    "file": "metal_nut/test/scratch/002.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 48.848731994628906,
+    "score_loop2": 48.848731994628906
+   },
+   {
+    "file": "metal_nut/test/scratch/003.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 47.81671905517578,
+    "score_loop2": 47.81671905517578
+   },
+   {
+    "file": "metal_nut/test/scratch/004.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 51.634822845458984,
+    "score_loop2": 51.634822845458984
+   },
+   {
+    "file": "metal_nut/test/scratch/005.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 51.018035888671875,
+    "score_loop2": 51.018035888671875
+   },
+   {
+    "file": "metal_nut/test/scratch/006.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 51.659847259521484,
+    "score_loop2": 51.659847259521484
+   },
+   {
+    "file": "metal_nut/test/scratch/007.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 55.27362823486328,
+    "score_loop2": 55.27362823486328
+   },
+   {
+    "file": "metal_nut/test/scratch/008.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 55.24990463256836,
+    "score_loop2": 55.24990463256836
+   },
+   {
+    "file": "metal_nut/test/scratch/009.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 50.73533630371094,
+    "score_loop2": 50.73533630371094
+   },
+   {
+    "file": "metal_nut/test/scratch/010.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 49.91266632080078,
+    "score_loop2": 49.91266632080078
+   },
+   {
+    "file": "metal_nut/test/scratch/011.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 53.39753341674805,
+    "score_loop2": 53.39753341674805
+   },
+   {
+    "file": "metal_nut/test/scratch/012.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 49.95222473144531,
+    "score_loop2": 49.95222473144531
+   },
+   {
+    "file": "metal_nut/test/scratch/013.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 54.36423110961914,
+    "score_loop2": 54.36423110961914
+   },
+   {
+    "file": "metal_nut/test/scratch/014.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 49.66347122192383,
+    "score_loop2": 49.66347122192383
+   },
+   {
+    "file": "metal_nut/test/scratch/015.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 53.601139068603516,
+    "score_loop2": 53.601139068603516
+   },
+   {
+    "file": "metal_nut/test/scratch/016.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 49.831504821777344,
+    "score_loop2": 49.831504821777344
+   },
+   {
+    "file": "metal_nut/test/scratch/017.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 50.50372314453125,
+    "score_loop2": 50.50372314453125
+   },
+   {
+    "file": "metal_nut/test/scratch/018.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 55.28839874267578,
+    "score_loop2": 55.28839874267578
+   },
+   {
+    "file": "metal_nut/test/scratch/019.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 51.87935256958008,
+    "score_loop2": 51.87935256958008
+   },
+   {
+    "file": "metal_nut/test/scratch/020.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 43.95087814331055,
+    "score_loop2": 43.95087814331055
+   },
+   {
+    "file": "metal_nut/test/scratch/021.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 45.62001419067383,
+    "score_loop2": 45.62001419067383
+   },
+   {
+    "file": "metal_nut/test/scratch/022.png",
+    "label": 1,
+    "defect_type": "scratch",
+    "score_loop1": 43.8891487121582,
+    "score_loop2": 43.8891487121582
+   }
+  ],
+  "transistor": [
+   {
+    "file": "transistor/test/bent_lead/000.png",
+    "label": 1,
+    "defect_type": "bent_lead",
+    "score_loop1": 53.43736267089844,
+    "score_loop2": 53.43729019165039
+   },
+   {
+    "file": "transistor/test/bent_lead/001.png",
+    "label": 1,
+    "defect_type": "bent_lead",
+    "score_loop1": 37.88016891479492,
+    "score_loop2": 37.86126708984375
+   },
+   {
+    "file": "transistor/test/bent_lead/002.png",
+    "label": 1,
+    "defect_type": "bent_lead",
+    "score_loop1": 47.97590637207031,
+    "score_loop2": 47.98037338256836
+   },
+   {
+    "file": "transistor/test/bent_lead/003.png",
+    "label": 1,
+    "defect_type": "bent_lead",
+    "score_loop1": 46.13593292236328,
+    "score_loop2": 46.13579559326172
+   },
+   {
+    "file": "transistor/test/bent_lead/004.png",
+    "label": 1,
+    "defect_type": "bent_lead",
+    "score_loop1": 54.20157241821289,
+    "score_loop2": 54.18061447143555
+   },
+   {
+    "file": "transistor/test/bent_lead/005.png",
+    "label": 1,
+    "defect_type": "bent_lead",
+    "score_loop1": 52.90210723876953,
+    "score_loop2": 52.919952392578125
+   },
+   {
+    "file": "transistor/test/bent_lead/006.png",
+    "label": 1,
+    "defect_type": "bent_lead",
+    "score_loop1": 51.833805084228516,
+    "score_loop2": 51.82536315917969
+   },
+   {
+    "file": "transistor/test/bent_lead/007.png",
+    "label": 1,
+    "defect_type": "bent_lead",
+    "score_loop1": 56.58954620361328,
+    "score_loop2": 56.59511184692383
+   },
+   {
+    "file": "transistor/test/bent_lead/008.png",
+    "label": 1,
+    "defect_type": "bent_lead",
+    "score_loop1": 48.42686462402344,
+    "score_loop2": 48.44419479370117
+   },
+   {
+    "file": "transistor/test/bent_lead/009.png",
+    "label": 1,
+    "defect_type": "bent_lead",
+    "score_loop1": 50.28665542602539,
+    "score_loop2": 50.28013229370117
+   },
+   {
+    "file": "transistor/test/cut_lead/000.png",
+    "label": 1,
+    "defect_type": "cut_lead",
+    "score_loop1": 48.35847473144531,
+    "score_loop2": 48.375152587890625
+   },
+   {
+    "file": "transistor/test/cut_lead/001.png",
+    "label": 1,
+    "defect_type": "cut_lead",
+    "score_loop1": 47.651405334472656,
+    "score_loop2": 47.63902282714844
+   },
+   {
+    "file": "transistor/test/cut_lead/002.png",
+    "label": 1,
+    "defect_type": "cut_lead",
+    "score_loop1": 45.07227325439453,
+    "score_loop2": 45.06745147705078
+   },
+   {
+    "file": "transistor/test/cut_lead/003.png",
+    "label": 1,
+    "defect_type": "cut_lead",
+    "score_loop1": 48.06838607788086,
+    "score_loop2": 48.08988571166992
+   },
+   {
+    "file": "transistor/test/cut_lead/004.png",
+    "label": 1,
+    "defect_type": "cut_lead",
+    "score_loop1": 48.8897819519043,
+    "score_loop2": 48.89607620239258
+   },
+   {
+    "file": "transistor/test/cut_lead/005.png",
+    "label": 1,
+    "defect_type": "cut_lead",
+    "score_loop1": 53.79827880859375,
+    "score_loop2": 53.794593811035156
+   },
+   {
+    "file": "transistor/test/cut_lead/006.png",
+    "label": 1,
+    "defect_type": "cut_lead",
+    "score_loop1": 46.92405700683594,
+    "score_loop2": 46.91960525512695
+   },
+   {
+    "file": "transistor/test/cut_lead/007.png",
+    "label": 1,
+    "defect_type": "cut_lead",
+    "score_loop1": 45.71263885498047,
+    "score_loop2": 45.72655487060547
+   },
+   {
+    "file": "transistor/test/cut_lead/008.png",
+    "label": 1,
+    "defect_type": "cut_lead",
+    "score_loop1": 47.36616134643555,
+    "score_loop2": 47.369903564453125
+   },
+   {
+    "file": "transistor/test/cut_lead/009.png",
+    "label": 1,
+    "defect_type": "cut_lead",
+    "score_loop1": 48.494171142578125,
+    "score_loop2": 48.51353073120117
+   },
+   {
+    "file": "transistor/test/damaged_case/000.png",
+    "label": 1,
+    "defect_type": "damaged_case",
+    "score_loop1": 48.0927619934082,
+    "score_loop2": 48.11396408081055
+   },
+   {
+    "file": "transistor/test/damaged_case/001.png",
+    "label": 1,
+    "defect_type": "damaged_case",
+    "score_loop1": 50.78547286987305,
+    "score_loop2": 50.78432083129883
+   },
+   {
+    "file": "transistor/test/damaged_case/002.png",
+    "label": 1,
+    "defect_type": "damaged_case",
+    "score_loop1": 45.654239654541016,
+    "score_loop2": 45.60895538330078
+   },
+   {
+    "file": "transistor/test/damaged_case/003.png",
+    "label": 1,
+    "defect_type": "damaged_case",
+    "score_loop1": 47.29793930053711,
+    "score_loop2": 47.29716110229492
+   },
+   {
+    "file": "transistor/test/damaged_case/004.png",
+    "label": 1,
+    "defect_type": "damaged_case",
+    "score_loop1": 46.31300735473633,
+    "score_loop2": 46.27897262573242
+   },
+   {
+    "file": "transistor/test/damaged_case/005.png",
+    "label": 1,
+    "defect_type": "damaged_case",
+    "score_loop1": 47.54737091064453,
+    "score_loop2": 47.543277740478516
+   },
+   {
+    "file": "transistor/test/damaged_case/006.png",
+    "label": 1,
+    "defect_type": "damaged_case",
+    "score_loop1": 47.0845832824707,
+    "score_loop2": 47.089813232421875
+   },
+   {
+    "file": "transistor/test/damaged_case/007.png",
+    "label": 1,
+    "defect_type": "damaged_case",
+    "score_loop1": 45.175846099853516,
+    "score_loop2": 45.207298278808594
+   },
+   {
+    "file": "transistor/test/damaged_case/008.png",
+    "label": 1,
+    "defect_type": "damaged_case",
+    "score_loop1": 51.41907501220703,
+    "score_loop2": 51.42630386352539
+   },
+   {
+    "file": "transistor/test/damaged_case/009.png",
+    "label": 1,
+    "defect_type": "damaged_case",
+    "score_loop1": 56.414852142333984,
+    "score_loop2": 56.413909912109375
+   },
+   {
+    "file": "transistor/test/good/000.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 33.83469009399414,
+    "score_loop2": 33.84095764160156
+   },
+   {
+    "file": "transistor/test/good/001.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 35.02926254272461,
+    "score_loop2": 35.10519027709961
+   },
+   {
+    "file": "transistor/test/good/002.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 34.75657653808594,
+    "score_loop2": 34.75297927856445
+   },
+   {
+    "file": "transistor/test/good/003.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 36.605682373046875,
+    "score_loop2": 36.601600646972656
+   },
+   {
+    "file": "transistor/test/good/004.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 32.487091064453125,
+    "score_loop2": 32.48564910888672
+   },
+   {
+    "file": "transistor/test/good/005.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 34.954280853271484,
+    "score_loop2": 34.964603424072266
+   },
+   {
+    "file": "transistor/test/good/006.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 34.394527435302734,
+    "score_loop2": 34.40454864501953
+   },
+   {
+    "file": "transistor/test/good/007.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 31.298992156982422,
+    "score_loop2": 31.2995548248291
+   },
+   {
+    "file": "transistor/test/good/008.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 33.70891571044922,
+    "score_loop2": 33.715274810791016
+   },
+   {
+    "file": "transistor/test/good/009.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 35.454002380371094,
+    "score_loop2": 35.469356536865234
+   },
+   {
+    "file": "transistor/test/good/010.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 32.64111328125,
+    "score_loop2": 32.66078186035156
+   },
+   {
+    "file": "transistor/test/good/011.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 32.86378479003906,
+    "score_loop2": 32.874122619628906
+   },
+   {
+    "file": "transistor/test/good/012.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 31.841955184936523,
+    "score_loop2": 31.8448543548584
+   },
+   {
+    "file": "transistor/test/good/013.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 31.33563995361328,
+    "score_loop2": 31.35330581665039
+   },
+   {
+    "file": "transistor/test/good/014.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 44.46800994873047,
+    "score_loop2": 44.48823165893555
+   },
+   {
+    "file": "transistor/test/good/015.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 36.700592041015625,
+    "score_loop2": 36.68169021606445
+   },
+   {
+    "file": "transistor/test/good/016.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 33.202945709228516,
+    "score_loop2": 33.22859573364258
+   },
+   {
+    "file": "transistor/test/good/017.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 33.4611930847168,
+    "score_loop2": 33.47811508178711
+   },
+   {
+    "file": "transistor/test/good/018.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 37.371341705322266,
+    "score_loop2": 37.37377166748047
+   },
+   {
+    "file": "transistor/test/good/019.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 34.559913635253906,
+    "score_loop2": 34.55250930786133
+   },
+   {
+    "file": "transistor/test/good/020.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 32.57692337036133,
+    "score_loop2": 32.559471130371094
+   },
+   {
+    "file": "transistor/test/good/021.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 33.660037994384766,
+    "score_loop2": 33.65576934814453
+   },
+   {
+    "file": "transistor/test/good/022.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 36.10115051269531,
+    "score_loop2": 36.13452911376953
+   },
+   {
+    "file": "transistor/test/good/023.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 34.05161666870117,
+    "score_loop2": 34.07184600830078
+   },
+   {
+    "file": "transistor/test/good/024.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 35.87736892700195,
+    "score_loop2": 35.88322067260742
+   },
+   {
+    "file": "transistor/test/good/025.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 33.93820571899414,
+    "score_loop2": 33.94416046142578
+   },
+   {
+    "file": "transistor/test/good/026.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 33.72247314453125,
+    "score_loop2": 33.72140121459961
+   },
+   {
+    "file": "transistor/test/good/027.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 33.233314514160156,
+    "score_loop2": 33.23060989379883
+   },
+   {
+    "file": "transistor/test/good/028.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 35.874237060546875,
+    "score_loop2": 35.90041732788086
+   },
+   {
+    "file": "transistor/test/good/029.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 34.56081771850586,
+    "score_loop2": 34.55776596069336
+   },
+   {
+    "file": "transistor/test/good/030.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 33.825984954833984,
+    "score_loop2": 33.82334518432617
+   },
+   {
+    "file": "transistor/test/good/031.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 35.183841705322266,
+    "score_loop2": 35.18528747558594
+   },
+   {
+    "file": "transistor/test/good/032.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 36.40938949584961,
+    "score_loop2": 36.39508819580078
+   },
+   {
+    "file": "transistor/test/good/033.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 34.93494415283203,
+    "score_loop2": 34.92760467529297
+   },
+   {
+    "file": "transistor/test/good/034.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 32.79237365722656,
+    "score_loop2": 32.7996711730957
+   },
+   {
+    "file": "transistor/test/good/035.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 33.10935592651367,
+    "score_loop2": 33.11363220214844
+   },
+   {
+    "file": "transistor/test/good/036.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 34.036006927490234,
+    "score_loop2": 34.04362106323242
+   },
+   {
+    "file": "transistor/test/good/037.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 36.468963623046875,
+    "score_loop2": 36.481300354003906
+   },
+   {
+    "file": "transistor/test/good/038.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 32.909156799316406,
+    "score_loop2": 32.896812438964844
+   },
+   {
+    "file": "transistor/test/good/039.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 35.894744873046875,
+    "score_loop2": 35.89259338378906
+   },
+   {
+    "file": "transistor/test/good/040.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 32.46004104614258,
+    "score_loop2": 32.43647766113281
+   },
+   {
+    "file": "transistor/test/good/041.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 34.887123107910156,
+    "score_loop2": 34.89900207519531
+   },
+   {
+    "file": "transistor/test/good/042.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 36.883724212646484,
+    "score_loop2": 36.895015716552734
+   },
+   {
+    "file": "transistor/test/good/043.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 31.917259216308594,
+    "score_loop2": 31.92778968811035
+   },
+   {
+    "file": "transistor/test/good/044.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 36.86713409423828,
+    "score_loop2": 36.86545181274414
+   },
+   {
+    "file": "transistor/test/good/045.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 39.20984649658203,
+    "score_loop2": 39.20909881591797
+   },
+   {
+    "file": "transistor/test/good/046.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 34.55556106567383,
+    "score_loop2": 34.54633331298828
+   },
+   {
+    "file": "transistor/test/good/047.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 31.623332977294922,
+    "score_loop2": 31.643428802490234
+   },
+   {
+    "file": "transistor/test/good/048.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 31.82195281982422,
+    "score_loop2": 31.811241149902344
+   },
+   {
+    "file": "transistor/test/good/049.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 30.82323455810547,
+    "score_loop2": 30.80413246154785
+   },
+   {
+    "file": "transistor/test/good/050.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 30.565807342529297,
+    "score_loop2": 30.546630859375
+   },
+   {
+    "file": "transistor/test/good/051.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 32.523624420166016,
+    "score_loop2": 32.51932907104492
+   },
+   {
+    "file": "transistor/test/good/052.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 36.500789642333984,
+    "score_loop2": 36.4730224609375
+   },
+   {
+    "file": "transistor/test/good/053.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 35.55934143066406,
+    "score_loop2": 35.577022552490234
+   },
+   {
+    "file": "transistor/test/good/054.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 35.19239807128906,
+    "score_loop2": 35.18033981323242
+   },
+   {
+    "file": "transistor/test/good/055.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 37.27690124511719,
+    "score_loop2": 37.27147674560547
+   },
+   {
+    "file": "transistor/test/good/056.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 36.866188049316406,
+    "score_loop2": 36.886192321777344
+   },
+   {
+    "file": "transistor/test/good/057.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 32.03653335571289,
+    "score_loop2": 32.05366516113281
+   },
+   {
+    "file": "transistor/test/good/058.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 37.587242126464844,
+    "score_loop2": 37.63124084472656
+   },
+   {
+    "file": "transistor/test/good/059.png",
+    "label": 0,
+    "defect_type": "good",
+    "score_loop1": 35.13062286376953,
+    "score_loop2": 35.06813430786133
+   },
+   {
+    "file": "transistor/test/misplaced/000.png",
+    "label": 1,
+    "defect_type": "misplaced",
+    "score_loop1": 40.55119323730469,
+    "score_loop2": 40.55162811279297
+   },
+   {
+    "file": "transistor/test/misplaced/001.png",
+    "label": 1,
+    "defect_type": "misplaced",
+    "score_loop1": 49.20039367675781,
+    "score_loop2": 49.19804000854492
+   },
+   {
+    "file": "transistor/test/misplaced/002.png",
+    "label": 1,
+    "defect_type": "misplaced",
+    "score_loop1": 36.718345642089844,
+    "score_loop2": 36.70286178588867
+   },
+   {
+    "file": "transistor/test/misplaced/003.png",
+    "label": 1,
+    "defect_type": "misplaced",
+    "score_loop1": 39.47052001953125,
+    "score_loop2": 39.47673034667969
+   },
+   {
+    "file": "transistor/test/misplaced/004.png",
+    "label": 1,
+    "defect_type": "misplaced",
+    "score_loop1": 54.30134201049805,
+    "score_loop2": 54.30707931518555
+   },
+   {
+    "file": "transistor/test/misplaced/005.png",
+    "label": 1,
+    "defect_type": "misplaced",
+    "score_loop1": 61.06678771972656,
+    "score_loop2": 61.05255889892578
+   },
+   {
+    "file": "transistor/test/misplaced/006.png",
+    "label": 1,
+    "defect_type": "misplaced",
+    "score_loop1": 47.72868347167969,
+    "score_loop2": 47.75004959106445
+   },
+   {
+    "file": "transistor/test/misplaced/007.png",
+    "label": 1,
+    "defect_type": "misplaced",
+    "score_loop1": 60.956417083740234,
+    "score_loop2": 60.95478057861328
+   },
+   {
+    "file": "transistor/test/misplaced/008.png",
+    "label": 1,
+    "defect_type": "misplaced",
+    "score_loop1": 69.25727844238281,
+    "score_loop2": 69.23619079589844
+   },
+   {
+    "file": "transistor/test/misplaced/009.png",
+    "label": 1,
+    "defect_type": "misplaced",
+    "score_loop1": 47.42918395996094,
+    "score_loop2": 47.43779754638672
+   }
+  ]
+ },
+ "max_abs_score_diff_loop1_vs_loop2": {
+  "metal_nut": 0.0,
+  "transistor": 0.075927734375
+ },
+ "loops": {
+  "loop1": {
+   "run_id": "20261221T074047Z_seed189134749",
+   "seed": 189134749,
+   "verdict": "FAIL",
+   "categories": {
+    "metal_nut": {
+     "report_md_totals": {
+      "escape": {
+       "verdict": "PASS",
+       "rate": "1.09%",
+       "count": 14,
+       "of": 1280,
+       "source_cell": "PASS 1.09% (14/1280)"
+      },
+      "false_reject": {
+       "verdict": "PASS",
+       "rate": "9.67%",
+       "count": 29,
+       "of": 300,
+       "source_cell": "PASS 9.67% (29/300)"
+      },
+      "best_threshold_10pct": {
+       "escape_rate": "0.86%",
+       "escapes": 11,
+       "defective": 1280,
+       "false_reject_rate": "3.67%",
+       "source_cell": "0.86% (11/1280) / 3.67%"
+      },
+      "stress_good_only_threshold": "Stress, threshold from good parts only: escape 0.70%, false reject 15.67% (escapes 9/1280, false rejects 47/300)"
+     },
+     "rule_threshold_per_split": [
+      {
+       "split": 0,
+       "lower": 40.93682098388672,
+       "upper": 43.338253021240234,
+       "escapes": 3,
+       "false_rejects": 0,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 1,
+       "lower": 37.41255569458008,
+       "upper": 38.36880874633789,
+       "escapes": 0,
+       "false_rejects": 3,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 2,
+       "lower": 38.53289794921875,
+       "upper": 39.79459762573242,
+       "escapes": 0,
+       "false_rejects": 1,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 3,
+       "lower": 36.61155319213867,
+       "upper": 37.41255569458008,
+       "escapes": 0,
+       "false_rejects": 4,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 4,
+       "lower": 36.61155319213867,
+       "upper": 37.41255569458008,
+       "escapes": 0,
+       "false_rejects": 4,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 5,
+       "lower": 39.79459762573242,
+       "upper": 40.93682098388672,
+       "escapes": 2,
+       "false_rejects": 0,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 6,
+       "lower": 39.067535400390625,
+       "upper": 40.93682098388672,
+       "escapes": 1,
+       "false_rejects": 0,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 7,
+       "lower": 38.53289794921875,
+       "upper": 39.067535400390625,
+       "escapes": 1,
+       "false_rejects": 2,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 8,
+       "lower": 38.53289794921875,
+       "upper": 39.79459762573242,
+       "escapes": 0,
+       "false_rejects": 1,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 9,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 1,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 10,
+       "lower": 39.067535400390625,
+       "upper": 40.93682098388672,
+       "escapes": 1,
+       "false_rejects": 0,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 11,
+       "lower": 37.41255569458008,
+       "upper": 38.36880874633789,
+       "escapes": 0,
+       "false_rejects": 3,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 12,
+       "lower": 38.53289794921875,
+       "upper": 39.79459762573242,
+       "escapes": 0,
+       "false_rejects": 1,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 13,
+       "lower": 39.79459762573242,
+       "upper": 43.338253021240234,
+       "escapes": 1,
+       "false_rejects": 0,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 14,
+       "lower": 39.79459762573242,
+       "upper": 43.338253021240234,
+       "escapes": 1,
+       "false_rejects": 0,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 15,
+       "lower": 36.3572883605957,
+       "upper": 39.067535400390625,
+       "escapes": 0,
+       "false_rejects": 2,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 16,
+       "lower": 37.41255569458008,
+       "upper": 38.36880874633789,
+       "escapes": 0,
+       "false_rejects": 3,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 17,
+       "lower": 37.41255569458008,
+       "upper": 38.36880874633789,
+       "escapes": 0,
+       "false_rejects": 3,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 18,
+       "lower": 39.79459762573242,
+       "upper": 39.990570068359375,
+       "escapes": 2,
+       "false_rejects": 1,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 19,
+       "lower": 39.067535400390625,
+       "upper": 40.93682098388672,
+       "escapes": 1,
+       "false_rejects": 0,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      }
+     ],
+     "rule_threshold_range": {
+      "lower_min": 36.3572883605957,
+      "lower_max": 40.93682098388672,
+      "upper_min": 37.41255569458008,
+      "upper_max": 43.338253021240234,
+      "n_upper_missing": 0
+     },
+     "best_threshold_10pct_per_split": [
+      {
+       "split": 0,
+       "lower": 36.61155319213867,
+       "upper": 38.36880874633789,
+       "escapes": 0,
+       "false_rejects": 1
+      },
+      {
+       "split": 1,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 2,
+       "lower": 38.53289794921875,
+       "upper": 39.79459762573242,
+       "escapes": 0,
+       "false_rejects": 1
+      },
+      {
+       "split": 3,
+       "lower": 39.990570068359375,
+       "upper": 40.93682098388672,
+       "escapes": 0,
+       "false_rejects": 0
+      },
+      {
+       "split": 4,
+       "lower": 39.990570068359375,
+       "upper": 40.93682098388672,
+       "escapes": 0,
+       "false_rejects": 0
+      },
+      {
+       "split": 5,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 0
+      },
+      {
+       "split": 6,
+       "lower": 39.067535400390625,
+       "upper": 40.93682098388672,
+       "escapes": 1,
+       "false_rejects": 0
+      },
+      {
+       "split": 7,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 8,
+       "lower": 38.53289794921875,
+       "upper": 39.79459762573242,
+       "escapes": 0,
+       "false_rejects": 1
+      },
+      {
+       "split": 9,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 10,
+       "lower": 39.067535400390625,
+       "upper": 40.93682098388672,
+       "escapes": 1,
+       "false_rejects": 0
+      },
+      {
+       "split": 11,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 12,
+       "lower": 38.53289794921875,
+       "upper": 39.79459762573242,
+       "escapes": 0,
+       "false_rejects": 1
+      },
+      {
+       "split": 13,
+       "lower": 38.53289794921875,
+       "upper": 39.79459762573242,
+       "escapes": 0,
+       "false_rejects": 0
+      },
+      {
+       "split": 14,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 0,
+       "false_rejects": 0
+      },
+      {
+       "split": 15,
+       "lower": 39.990570068359375,
+       "upper": 43.338253021240234,
+       "escapes": 0,
+       "false_rejects": 0
+      },
+      {
+       "split": 16,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 17,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 18,
+       "lower": 38.53289794921875,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 19,
+       "lower": 39.067535400390625,
+       "upper": 40.93682098388672,
+       "escapes": 1,
+       "false_rejects": 0
+      }
+     ],
+     "best_threshold_10pct_range": {
+      "lower_min": 36.61155319213867,
+      "lower_max": 39.990570068359375,
+      "upper_min": 38.36880874633789,
+      "upper_max": 43.338253021240234,
+      "n_upper_missing": 0
+     },
+     "n_splits_rule_threshold_above_best_threshold": 5,
+     "n_splits_rule_threshold_below_best_threshold": 8,
+     "n_splits_rule_threshold_same_as_best_threshold": 7,
+     "rule_vs_best_definition": "compared by the lower bounds (both are evaluation-image scores): rule above best = the rule lets through every image the best threshold lets through and more; same = identical decisions on that split"
+    },
+    "transistor": {
+     "report_md_totals": {
+      "escape": {
+       "verdict": "FAIL",
+       "rate": "5.71%",
+       "count": 32,
+       "of": 560,
+       "source_cell": "FAIL 5.71% (32/560)"
+      },
+      "false_reject": {
+       "verdict": "PASS",
+       "rate": "5.71%",
+       "count": 48,
+       "of": 840,
+       "source_cell": "PASS 5.71% (48/840)"
+      },
+      "best_threshold_10pct": {
+       "escape_rate": "2.14%",
+       "escapes": 12,
+       "defective": 560,
+       "false_reject_rate": "4.40%",
+       "source_cell": "2.14% (12/560) / 4.40%"
+      },
+      "stress_good_only_threshold": "Stress, threshold from good parts only: escape 4.82%, false reject 7.98% (escapes 27/560, false rejects 67/840)"
+     },
+     "rule_threshold_per_split": [
+      {
+       "split": 0,
+       "lower": 36.866188049316406,
+       "upper": 36.883724212646484,
+       "escapes": 0,
+       "false_rejects": 6,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 1,
+       "lower": 40.55119323730469,
+       "upper": 45.175846099853516,
+       "escapes": 2,
+       "false_rejects": 0,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 2,
+       "lower": 40.55119323730469,
+       "upper": 45.07227325439453,
+       "escapes": 4,
+       "false_rejects": 0,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 3,
+       "lower": 37.27690124511719,
+       "upper": 37.587242126464844,
+       "escapes": 1,
+       "false_rejects": 3,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 4,
+       "lower": 40.55119323730469,
+       "upper": 45.07227325439453,
+       "escapes": 3,
+       "false_rejects": 0,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 5,
+       "lower": 36.883724212646484,
+       "upper": 37.27690124511719,
+       "escapes": 1,
+       "false_rejects": 5,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 6,
+       "lower": 36.86713409423828,
+       "upper": 37.371341705322266,
+       "escapes": 1,
+       "false_rejects": 4,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 7,
+       "lower": 37.88016891479492,
+       "upper": 39.20984649658203,
+       "escapes": 2,
+       "false_rejects": 2,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 8,
+       "lower": 39.20984649658203,
+       "upper": 45.07227325439453,
+       "escapes": 1,
+       "false_rejects": 0,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 9,
+       "lower": 37.371341705322266,
+       "upper": 37.587242126464844,
+       "escapes": 1,
+       "false_rejects": 3,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 10,
+       "lower": 40.55119323730469,
+       "upper": 45.07227325439453,
+       "escapes": 3,
+       "false_rejects": 0,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 11,
+       "lower": 37.371341705322266,
+       "upper": 39.20984649658203,
+       "escapes": 1,
+       "false_rejects": 2,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 12,
+       "lower": 37.88016891479492,
+       "upper": 39.20984649658203,
+       "escapes": 2,
+       "false_rejects": 2,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 13,
+       "lower": 37.88016891479492,
+       "upper": 39.47052001953125,
+       "escapes": 2,
+       "false_rejects": 1,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 14,
+       "lower": 36.883724212646484,
+       "upper": 37.371341705322266,
+       "escapes": 0,
+       "false_rejects": 4,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 15,
+       "lower": 36.883724212646484,
+       "upper": 37.27690124511719,
+       "escapes": 1,
+       "false_rejects": 5,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 16,
+       "lower": 37.88016891479492,
+       "upper": 39.20984649658203,
+       "escapes": 2,
+       "false_rejects": 2,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 17,
+       "lower": 40.55119323730469,
+       "upper": 45.07227325439453,
+       "escapes": 4,
+       "false_rejects": 0,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 18,
+       "lower": 36.86713409423828,
+       "upper": 37.27690124511719,
+       "escapes": 0,
+       "false_rejects": 5,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 19,
+       "lower": 37.27690124511719,
+       "upper": 37.371341705322266,
+       "escapes": 1,
+       "false_rejects": 4,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      }
+     ],
+     "rule_threshold_range": {
+      "lower_min": 36.866188049316406,
+      "lower_max": 40.55119323730469,
+      "upper_min": 36.883724212646484,
+      "upper_max": 45.175846099853516,
+      "n_upper_missing": 0
+     },
+     "best_threshold_10pct_per_split": [
+      {
+       "split": 0,
+       "lower": 37.587242126464844,
+       "upper": 37.88016891479492,
+       "escapes": 0,
+       "false_rejects": 2
+      },
+      {
+       "split": 1,
+       "lower": 37.587242126464844,
+       "upper": 37.88016891479492,
+       "escapes": 0,
+       "false_rejects": 1
+      },
+      {
+       "split": 2,
+       "lower": 36.700592041015625,
+       "upper": 36.718345642089844,
+       "escapes": 0,
+       "false_rejects": 4
+      },
+      {
+       "split": 3,
+       "lower": 37.587242126464844,
+       "upper": 37.88016891479492,
+       "escapes": 1,
+       "false_rejects": 2
+      },
+      {
+       "split": 4,
+       "lower": 36.700592041015625,
+       "upper": 36.718345642089844,
+       "escapes": 0,
+       "false_rejects": 3
+      },
+      {
+       "split": 5,
+       "lower": 37.587242126464844,
+       "upper": 37.88016891479492,
+       "escapes": 1,
+       "false_rejects": 2
+      },
+      {
+       "split": 6,
+       "lower": 37.587242126464844,
+       "upper": 37.88016891479492,
+       "escapes": 1,
+       "false_rejects": 2
+      },
+      {
+       "split": 7,
+       "lower": 37.587242126464844,
+       "upper": 37.88016891479492,
+       "escapes": 1,
+       "false_rejects": 2
+      },
+      {
+       "split": 8,
+       "lower": 39.20984649658203,
+       "upper": 45.07227325439453,
+       "escapes": 1,
+       "false_rejects": 0
+      },
+      {
+       "split": 9,
+       "lower": 37.587242126464844,
+       "upper": 37.88016891479492,
+       "escapes": 1,
+       "false_rejects": 2
+      },
+      {
+       "split": 10,
+       "lower": 37.587242126464844,
+       "upper": 37.88016891479492,
+       "escapes": 0,
+       "false_rejects": 1
+      },
+      {
+       "split": 11,
+       "lower": 39.20984649658203,
+       "upper": 39.47052001953125,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 12,
+       "lower": 37.371341705322266,
+       "upper": 37.88016891479492,
+       "escapes": 1,
+       "false_rejects": 2
+      },
+      {
+       "split": 13,
+       "lower": 37.587242126464844,
+       "upper": 37.88016891479492,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 14,
+       "lower": 37.587242126464844,
+       "upper": 37.88016891479492,
+       "escapes": 0,
+       "false_rejects": 2
+      },
+      {
+       "split": 15,
+       "lower": 39.20984649658203,
+       "upper": 39.47052001953125,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 16,
+       "lower": 37.587242126464844,
+       "upper": 37.88016891479492,
+       "escapes": 1,
+       "false_rejects": 2
+      },
+      {
+       "split": 17,
+       "lower": 36.700592041015625,
+       "upper": 36.718345642089844,
+       "escapes": 0,
+       "false_rejects": 4
+      },
+      {
+       "split": 18,
+       "lower": 37.587242126464844,
+       "upper": 37.88016891479492,
+       "escapes": 0,
+       "false_rejects": 2
+      },
+      {
+       "split": 19,
+       "lower": 39.20984649658203,
+       "upper": 40.55119323730469,
+       "escapes": 1,
+       "false_rejects": 1
+      }
+     ],
+     "best_threshold_10pct_range": {
+      "lower_min": 36.700592041015625,
+      "lower_max": 39.20984649658203,
+      "upper_min": 36.718345642089844,
+      "upper_max": 45.07227325439453,
+      "n_upper_missing": 0
+     },
+     "n_splits_rule_threshold_above_best_threshold": 9,
+     "n_splits_rule_threshold_below_best_threshold": 10,
+     "n_splits_rule_threshold_same_as_best_threshold": 1,
+     "rule_vs_best_definition": "compared by the lower bounds (both are evaluation-image scores): rule above best = the rule lets through every image the best threshold lets through and more; same = identical decisions on that split"
+    }
+   }
+  },
+  "loop2": {
+   "run_id": "20261221T075211Z_seed359849570",
+   "seed": 359849570,
+   "verdict": "FAIL",
+   "categories": {
+    "metal_nut": {
+     "report_md_totals": {
+      "escape": {
+       "verdict": "FAIL",
+       "rate": "2.58%",
+       "count": 33,
+       "of": 1280,
+       "source_cell": "FAIL 2.58% (33/1280)"
+      },
+      "false_reject": {
+       "verdict": "PASS",
+       "rate": "4.00%",
+       "count": 12,
+       "of": 300,
+       "source_cell": "PASS 4.00% (12/300)"
+      },
+      "best_threshold_10pct": {
+       "escape_rate": "1.02%",
+       "escapes": 13,
+       "defective": 1280,
+       "false_reject_rate": "5.00%",
+       "source_cell": "1.02% (13/1280) / 5.00%"
+      },
+      "stress_good_only_threshold": "Stress, threshold from good parts only: escape 1.09%, false reject 17.00% (escapes 14/1280, false rejects 51/300)"
+     },
+     "rule_threshold_per_split": [
+      {
+       "split": 0,
+       "lower": 39.990570068359375,
+       "upper": 40.93682098388672,
+       "escapes": 2,
+       "false_rejects": 0,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 1,
+       "lower": 38.53289794921875,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 1,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 2,
+       "lower": 40.93682098388672,
+       "upper": 43.338253021240234,
+       "escapes": 3,
+       "false_rejects": 0,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 3,
+       "lower": 39.990570068359375,
+       "upper": 40.93682098388672,
+       "escapes": 2,
+       "false_rejects": 0,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 4,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 0,
+       "false_rejects": 1,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 5,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 0,
+       "false_rejects": 1,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 6,
+       "lower": 37.41255569458008,
+       "upper": 39.79459762573242,
+       "escapes": 0,
+       "false_rejects": 1,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 7,
+       "lower": 40.93682098388672,
+       "upper": 43.338253021240234,
+       "escapes": 3,
+       "false_rejects": 0,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 8,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 1,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 9,
+       "lower": 39.79459762573242,
+       "upper": 39.990570068359375,
+       "escapes": 2,
+       "false_rejects": 1,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 10,
+       "lower": 40.93682098388672,
+       "upper": 43.3952751159668,
+       "escapes": 2,
+       "false_rejects": 0,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 11,
+       "lower": 39.990570068359375,
+       "upper": 40.93682098388672,
+       "escapes": 2,
+       "false_rejects": 0,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 12,
+       "lower": 37.41255569458008,
+       "upper": 38.36880874633789,
+       "escapes": 0,
+       "false_rejects": 2,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 13,
+       "lower": 40.93682098388672,
+       "upper": 43.36437225341797,
+       "escapes": 3,
+       "false_rejects": 0,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 14,
+       "lower": 39.79459762573242,
+       "upper": 43.338253021240234,
+       "escapes": 2,
+       "false_rejects": 0,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 15,
+       "lower": 39.067535400390625,
+       "upper": 39.990570068359375,
+       "escapes": 1,
+       "false_rejects": 1,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 16,
+       "lower": 39.990570068359375,
+       "upper": 40.93682098388672,
+       "escapes": 1,
+       "false_rejects": 0,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 17,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 1,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 18,
+       "lower": 38.53289794921875,
+       "upper": 39.067535400390625,
+       "escapes": 1,
+       "false_rejects": 2,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      },
+      {
+       "split": 19,
+       "lower": 43.3952751159668,
+       "upper": 43.95087814331055,
+       "escapes": 6,
+       "false_rejects": 0,
+       "n_good": 15,
+       "n_def": 64,
+       "matches_results_json": true
+      }
+     ],
+     "rule_threshold_range": {
+      "lower_min": 37.41255569458008,
+      "lower_max": 43.3952751159668,
+      "upper_min": 38.36880874633789,
+      "upper_max": 43.95087814331055,
+      "n_upper_missing": 0
+     },
+     "best_threshold_10pct_per_split": [
+      {
+       "split": 0,
+       "lower": 38.53289794921875,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 1,
+       "lower": 38.53289794921875,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 2,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 0
+      },
+      {
+       "split": 3,
+       "lower": 36.3572883605957,
+       "upper": 38.36880874633789,
+       "escapes": 0,
+       "false_rejects": 1
+      },
+      {
+       "split": 4,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 0,
+       "false_rejects": 1
+      },
+      {
+       "split": 5,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 0,
+       "false_rejects": 1
+      },
+      {
+       "split": 6,
+       "lower": 37.41255569458008,
+       "upper": 39.79459762573242,
+       "escapes": 0,
+       "false_rejects": 1
+      },
+      {
+       "split": 7,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 0
+      },
+      {
+       "split": 8,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 9,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 10,
+       "lower": 36.61155319213867,
+       "upper": 38.36880874633789,
+       "escapes": 0,
+       "false_rejects": 1
+      },
+      {
+       "split": 11,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 12,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 13,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 14,
+       "lower": 37.41255569458008,
+       "upper": 38.36880874633789,
+       "escapes": 0,
+       "false_rejects": 1
+      },
+      {
+       "split": 15,
+       "lower": 39.990570068359375,
+       "upper": 40.93682098388672,
+       "escapes": 1,
+       "false_rejects": 0
+      },
+      {
+       "split": 16,
+       "lower": 39.990570068359375,
+       "upper": 40.93682098388672,
+       "escapes": 1,
+       "false_rejects": 0
+      },
+      {
+       "split": 17,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 18,
+       "lower": 39.067535400390625,
+       "upper": 39.79459762573242,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 19,
+       "lower": 37.41255569458008,
+       "upper": 38.36880874633789,
+       "escapes": 0,
+       "false_rejects": 0
+      }
+     ],
+     "best_threshold_10pct_range": {
+      "lower_min": 36.3572883605957,
+      "lower_max": 39.990570068359375,
+      "upper_min": 38.36880874633789,
+      "upper_max": 40.93682098388672,
+      "n_upper_missing": 0
+     },
+     "n_splits_rule_threshold_above_best_threshold": 10,
+     "n_splits_rule_threshold_below_best_threshold": 3,
+     "n_splits_rule_threshold_same_as_best_threshold": 7,
+     "rule_vs_best_definition": "compared by the lower bounds (both are evaluation-image scores): rule above best = the rule lets through every image the best threshold lets through and more; same = identical decisions on that split"
+    },
+    "transistor": {
+     "report_md_totals": {
+      "escape": {
+       "verdict": "FAIL",
+       "rate": "5.71%",
+       "count": 32,
+       "of": 560,
+       "source_cell": "FAIL 5.71% (32/560)"
+      },
+      "false_reject": {
+       "verdict": "PASS",
+       "rate": "2.74%",
+       "count": 23,
+       "of": 840,
+       "source_cell": "PASS 2.74% (23/840)"
+      },
+      "best_threshold_10pct": {
+       "escape_rate": "2.50%",
+       "escapes": 14,
+       "defective": 560,
+       "false_reject_rate": "3.10%",
+       "source_cell": "2.50% (14/560) / 3.10%"
+      },
+      "stress_good_only_threshold": "Stress, threshold from good parts only: escape 5.36%, false reject 5.00% (escapes 30/560, false rejects 42/840)"
+     },
+     "rule_threshold_per_split": [
+      {
+       "split": 0,
+       "lower": 39.20909881591797,
+       "upper": 40.55162811279297,
+       "escapes": 1,
+       "false_rejects": 0,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 1,
+       "lower": 39.47673034667969,
+       "upper": 45.207298278808594,
+       "escapes": 3,
+       "false_rejects": 0,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 2,
+       "lower": 37.86126708984375,
+       "upper": 39.20909881591797,
+       "escapes": 2,
+       "false_rejects": 2,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 3,
+       "lower": 39.20909881591797,
+       "upper": 40.55162811279297,
+       "escapes": 1,
+       "false_rejects": 0,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 4,
+       "lower": 37.27147674560547,
+       "upper": 37.37377166748047,
+       "escapes": 1,
+       "false_rejects": 4,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 5,
+       "lower": 37.86126708984375,
+       "upper": 39.47673034667969,
+       "escapes": 2,
+       "false_rejects": 0,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 6,
+       "lower": 39.47673034667969,
+       "upper": 44.48823165893555,
+       "escapes": 2,
+       "false_rejects": 1,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 7,
+       "lower": 37.86126708984375,
+       "upper": 40.55162811279297,
+       "escapes": 2,
+       "false_rejects": 1,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 8,
+       "lower": 37.37377166748047,
+       "upper": 39.20909881591797,
+       "escapes": 1,
+       "false_rejects": 2,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 9,
+       "lower": 39.47673034667969,
+       "upper": 40.55162811279297,
+       "escapes": 3,
+       "false_rejects": 1,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 10,
+       "lower": 39.47673034667969,
+       "upper": 40.55162811279297,
+       "escapes": 1,
+       "false_rejects": 0,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 11,
+       "lower": 37.86126708984375,
+       "upper": 39.20909881591797,
+       "escapes": 2,
+       "false_rejects": 1,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 12,
+       "lower": 40.55162811279297,
+       "upper": 44.48823165893555,
+       "escapes": 4,
+       "false_rejects": 1,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 13,
+       "lower": 37.63124084472656,
+       "upper": 39.20909881591797,
+       "escapes": 1,
+       "false_rejects": 2,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 14,
+       "lower": 37.37377166748047,
+       "upper": 39.47673034667969,
+       "escapes": 1,
+       "false_rejects": 1,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 15,
+       "lower": 37.86126708984375,
+       "upper": 39.20909881591797,
+       "escapes": 2,
+       "false_rejects": 2,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 16,
+       "lower": 37.63124084472656,
+       "upper": 37.86126708984375,
+       "escapes": 1,
+       "false_rejects": 2,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 17,
+       "lower": 37.63124084472656,
+       "upper": 44.48823165893555,
+       "escapes": 0,
+       "false_rejects": 1,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 18,
+       "lower": 37.63124084472656,
+       "upper": 37.86126708984375,
+       "escapes": 0,
+       "false_rejects": 1,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      },
+      {
+       "split": 19,
+       "lower": 39.47673034667969,
+       "upper": 44.48823165893555,
+       "escapes": 2,
+       "false_rejects": 1,
+       "n_good": 42,
+       "n_def": 28,
+       "matches_results_json": true
+      }
+     ],
+     "rule_threshold_range": {
+      "lower_min": 37.27147674560547,
+      "lower_max": 40.55162811279297,
+      "upper_min": 37.37377166748047,
+      "upper_max": 45.207298278808594,
+      "n_upper_missing": 0
+     },
+     "best_threshold_10pct_per_split": [
+      {
+       "split": 0,
+       "lower": 36.68169021606445,
+       "upper": 36.70286178588867,
+       "escapes": 0,
+       "false_rejects": 3
+      },
+      {
+       "split": 1,
+       "lower": 37.63124084472656,
+       "upper": 37.86126708984375,
+       "escapes": 1,
+       "false_rejects": 0
+      },
+      {
+       "split": 2,
+       "lower": 37.63124084472656,
+       "upper": 37.86126708984375,
+       "escapes": 1,
+       "false_rejects": 2
+      },
+      {
+       "split": 3,
+       "lower": 36.601600646972656,
+       "upper": 36.70286178588867,
+       "escapes": 0,
+       "false_rejects": 3
+      },
+      {
+       "split": 4,
+       "lower": 39.20909881591797,
+       "upper": 40.55162811279297,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 5,
+       "lower": 37.63124084472656,
+       "upper": 37.86126708984375,
+       "escapes": 1,
+       "false_rejects": 0
+      },
+      {
+       "split": 6,
+       "lower": 36.68169021606445,
+       "upper": 36.70286178588867,
+       "escapes": 0,
+       "false_rejects": 2
+      },
+      {
+       "split": 7,
+       "lower": 37.63124084472656,
+       "upper": 37.86126708984375,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 8,
+       "lower": 39.20909881591797,
+       "upper": 40.55162811279297,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 9,
+       "lower": 37.37377166748047,
+       "upper": 37.86126708984375,
+       "escapes": 1,
+       "false_rejects": 2
+      },
+      {
+       "split": 10,
+       "lower": 37.63124084472656,
+       "upper": 39.47673034667969,
+       "escapes": 0,
+       "false_rejects": 0
+      },
+      {
+       "split": 11,
+       "lower": 37.63124084472656,
+       "upper": 37.86126708984375,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 12,
+       "lower": 37.37377166748047,
+       "upper": 37.86126708984375,
+       "escapes": 1,
+       "false_rejects": 2
+      },
+      {
+       "split": 13,
+       "lower": 39.20909881591797,
+       "upper": 40.55162811279297,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 14,
+       "lower": 37.37377166748047,
+       "upper": 39.47673034667969,
+       "escapes": 1,
+       "false_rejects": 1
+      },
+      {
+       "split": 15,
+       "lower": 37.37377166748047,
+       "upper": 37.86126708984375,
+       "escapes": 1,
+       "false_rejects": 2
+      },
+      {
+       "split": 16,
+       "lower": 37.63124084472656,
+       "upper": 37.86126708984375,
+       "escapes": 1,
+       "false_rejects": 2
+      },
+      {
+       "split": 17,
+       "lower": 44.48823165893555,
+       "upper": 45.06745147705078,
+       "escapes": 0,
+       "false_rejects": 0
+      },
+      {
+       "split": 18,
+       "lower": 37.63124084472656,
+       "upper": 37.86126708984375,
+       "escapes": 0,
+       "false_rejects": 1
+      },
+      {
+       "split": 19,
+       "lower": 39.20909881591797,
+       "upper": 39.47673034667969,
+       "escapes": 1,
+       "false_rejects": 1
+      }
+     ],
+     "best_threshold_10pct_range": {
+      "lower_min": 36.601600646972656,
+      "lower_max": 44.48823165893555,
+      "upper_min": 36.70286178588867,
+      "upper_max": 45.06745147705078,
+      "n_upper_missing": 0
+     },
+     "n_splits_rule_threshold_above_best_threshold": 13,
+     "n_splits_rule_threshold_below_best_threshold": 4,
+     "n_splits_rule_threshold_same_as_best_threshold": 3,
+     "rule_vs_best_definition": "compared by the lower bounds (both are evaluation-image scores): rule above best = the rule lets through every image the best threshold lets through and more; same = identical decisions on that split"
+    }
+   }
+  }
+ }
+}
