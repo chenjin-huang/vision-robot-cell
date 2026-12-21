@@ -186,7 +186,9 @@ def rate(num: int, den: int) -> float:
 def analyse(cat: str, items: list[dict], masks: list[np.ndarray], w: dict, rep: dict | None, ref_scores, exempt: bool,
             train: dict, stress: bool) -> dict:
     lab = np.array([it["label"] for it in items])
-    out: dict = {"category": cat, "train": train, "checks": {}, "errors": w.get("errors", [])}
+    out: dict = {"category": cat, "train": train, "checks": {}, "errors": w.get("errors", []),
+                 "gated": cat in C.GATED_CATEGORIES,
+                 "status": "gated" if cat in C.GATED_CATEGORIES else "reported, not gated (Decision 13)"}
     chk = out["checks"]
     if w.get("errors") or "splits" not in w or len(w["splits"]) != len(masks):
         stage = (w.get("errors") or [{"stage": "?"}])[0].get("stage")
@@ -220,7 +222,11 @@ def analyse(cat: str, items: list[dict], masks: list[np.ndarray], w: dict, rep: 
     out["per_split"] = per_split
     out["totals"] = {"escapes": esc, "defective": n_def, "false_rejects": fr, "good": n_good}
     er, frr, ma = rate(esc, n_def), rate(fr, n_good), float(np.mean(aurocs))
-    chk["escape"] = {"pass": er <= C.MAX_ESCAPE, "value": er, "detail": f"{esc}/{n_def}", "limit": f"<= {C.MAX_ESCAPE}"}
+    chk["escape"] = {"pass": er <= C.MAX_ESCAPE[cat], "value": er, "detail": f"{esc}/{n_def}",
+                     "limit": f"<= {C.MAX_ESCAPE[cat]}"}
+    if exempt:
+        chk["escape"]["note"] = ("reference's own calibration rule: escapes about 1 in k+1 by construction; reported "
+                                 "as the rule's effect, not the detector's (Decision 14)")
     chk["false_reject"] = {"pass": frr <= C.MAX_FALSE_REJECT, "value": frr, "detail": f"{fr}/{n_good}",
                            "limit": f"<= {C.MAX_FALSE_REJECT}"}
     chk["auroc"] = {"pass": ma >= C.MIN_AUROC, "value": ma, "detail": f"min split {min(aurocs):.4f}",
@@ -280,6 +286,10 @@ def analyse(cat: str, items: list[dict], masks: list[np.ndarray], w: dict, rep: 
         ev = ~m
         e2 += int(((lab == 1) & ev & (s <= tg)).sum())
         f2 += int(((lab == 0) & ev & (s > tg)).sum())
+    files = [it["file"] for it in items]
+    types = [it["defect_type"] for it in items]
+    out["best_threshold"] = {f"{lim:.2f}": C.best_threshold(s, lab, masks, lim, files, types)
+                             for lim in C.BEST_FR_LIMITS}
     out["stress"] = {"good_only_threshold": {"escape": rate(e2, n_def), "false_reject": rate(f2, n_good),
                                              "detail": f"escapes {e2}/{n_def}, false rejects {f2}/{n_good}"}}
     if stress and "stress" in w:
@@ -407,10 +417,13 @@ def write_report(path: Path, res: dict) -> None:
     L.append("")
     L.append(f"## Verdict: **{res['verdict']}**")
     L.append("")
+    L.append(f"Verdict covers {res.get('verdict_scope')}.")
+    L.append("")
     cats = list(res["categories"])
-    L.append("| Check | Limit | " + " | ".join(cats) + " |")
+    L.append("| Check | Limit | " + " | ".join(
+        c if res["categories"][c].get("gated", True) else f"{c} (reported, not gated)" for c in cats) + " |")
     L.append("| --- | --- | " + " | ".join("---" for _ in cats) + " |")
-    lim = {"escape": "<= 2%", "false_reject": "<= 10%", "auroc": ">= 0.95 (mean)", "speed_median": "<= 10 ms",
+    lim = {"escape": "metal_nut <= 2%, transistor <= 4%", "false_reject": "<= 10%", "auroc": ">= 0.95 (mean)", "speed_median": "<= 10 ms",
            "speed_p99": "<= 20 ms", "cross_check": ">= ref - 0.02", "calibration_honesty": "exact",
            "no_pytorch": "absent", "reproducibility": "1e-6 rel, same preds"}
     for g in GATED:
@@ -431,6 +444,33 @@ def write_report(path: Path, res: dict) -> None:
             row.append(f"{pf(ch['pass'])} {vs}".strip())
         L.append(f"| {g} | {lim[g]} | " + " | ".join(row) + " |")
     L.append("")
+    if any("note" in res["categories"][c]["checks"].get("escape", {}) for c in cats):
+        L.append("Escape above is the reference's own calibration rule: it escapes about 1 in k+1 by construction, "
+                 "so it is reported as the rule's effect, not the detector's (Decision 14). See the best-threshold "
+                 "analysis below.")
+        L.append("")
+    if all("best_threshold" in res["categories"][c] for c in cats):
+        L.append("## Best-threshold analysis (reported)")
+        L.append("")
+        L.append("Per split, the threshold on the evaluation split with the fewest escapes and false rejects within "
+                 "the limit (an ideal threshold, not a deployable rule); totals over the 20 splits.")
+        L.append("")
+        L.append("| False-reject limit | " + " | ".join(f"{c} escape / false reject" for c in cats) + " |")
+        L.append("| --- | " + " | ".join("---" for _ in cats) + " |")
+        for lk in [f"{x:.2f}" for x in C.BEST_FR_LIMITS]:
+            L.append(f"| {float(lk):.0%}{' (gate limit)' if float(lk) == C.MAX_FALSE_REJECT else ''} | " + " | ".join(
+                f"{100 * b['escape']:.2f}% ({b['escapes']}/{b['defective']}) / {100 * b['false_reject']:.2f}%"
+                for b in (res["categories"][c]["best_threshold"][lk] for c in cats)) + " |")
+        L.append("")
+        L.append(f"Images that escape at the best threshold ({C.MAX_FALSE_REJECT:.0%} false-reject limit):")
+        L.append("")
+        L.append("| Category | File | Defect type | Splits escaped in | Splits evaluated in |")
+        L.append("| --- | --- | --- | --- | --- |")
+        for c in cats:
+            for e in res["categories"][c]["best_threshold"][f"{C.MAX_FALSE_REJECT:.2f}"]["escaping_images"]:
+                L.append(f"| {c} | {e['file']} | {e['defect_type']} | {e['splits_escaped']} | "
+                         f"{e['splits_evaluated']} |")
+        L.append("")
     for c in cats:
         r = res["categories"][c]
         L.append(f"## {c}")
@@ -518,9 +558,10 @@ def run_gate(a) -> int:
     ref_root = model_root / "reference"
     res = {"run_id": run_id, "seed": seed, "official": official, "detector": a.detector, "data": str(data),
            "dataset_sha256": sha, "dataset_files": nfiles, "dataset_check": dcheck, "versions": versions(),
+           "gated_categories": list(C.GATED_CATEGORIES),
            "thresholds": {"escape": C.MAX_ESCAPE, "false_reject": C.MAX_FALSE_REJECT, "auroc": C.MIN_AUROC,
                           "median_ms": C.MAX_MEDIAN_MS, "p99_ms": C.MAX_P99_MS, "cross": C.CROSS_CHECK_MARGIN,
-                          "status": "provisional"},
+                          "status": "frozen (Decisions 13-16)"},
            "categories": {}, "engine_hash": {}}
     (out_dir / "seed.txt").write_text(f"{seed}\n")
     (out_dir / "dataset_checksum.txt").write_text(f"{sha}  tree-sha256 over {nfiles} files ({dcheck})\n")
@@ -536,6 +577,9 @@ def run_gate(a) -> int:
             train = run_training(a.detector, cat, data, md, scratch, out_dir / f"train_{cat}.log")
             if train.get("ran") and not train["ok"]:
                 res["categories"][cat] = {"category": cat, "train": train, "fatal": "training failed",
+                                          "gated": cat in C.GATED_CATEGORIES,
+                                          "status": "gated" if cat in C.GATED_CATEGORIES else
+                                          "reported, not gated (Decision 13)",
                                           "checks": {g: {"pass": False, "value": None, "note": "training failed"}
                                                      for g in GATED}}
                 continue
@@ -595,7 +639,7 @@ def run_gate(a) -> int:
         r.pop("scores", None)
     # verdict
     all_pass = True
-    for cat in cats:
+    for cat in [c for c in cats if c in C.GATED_CATEGORIES]:
         for g in GATED:
             p = res["categories"][cat]["checks"][g]["pass"]
             if p is False:
@@ -603,6 +647,7 @@ def run_gate(a) -> int:
     if set(cats) != set(C.CATEGORIES):
         all_pass = False
     res["verdict"] = "PASS" if all_pass else "FAIL"
+    res["verdict_scope"] = "metal_nut and transistor (gated); screw reported, not gated (Decision 13)"
     if exempt:
         res["verdict"] += " (reference; cross-check and no-PyTorch not applicable)"
     if set(cats) != set(C.CATEGORIES):

@@ -1,8 +1,10 @@
 """Self-test detectors for the N4b harness (owner: evaluator). Not builder code; used only by eval/N4b/selftest.py.
 
 All are torch-free (except ImportsTorch) and score from a cache of the reference's scores, keyed by the image bytes,
-written by selftest.py into <model_dir>/ref_scores.json. CachedReference is the control (should pass every check
-except cross-check equality is trivial); each broken one is meant to fail one gated check:
+written by selftest.py into <model_dir>/ref_scores.json. CachedReference is the control. On the reference's scores it
+uses the reference's threshold rule (and so inherits its escape results); on the separable set (<model_dir>/rule.txt =
+"midpoint") it puts the threshold in the middle of the calibration gap and passes every gated check. Each broken one
+is meant to fail one gated check:
 
 | Class                 | Intended failing check |
 | ---                   | ---                    |
@@ -29,6 +31,8 @@ class CachedReference:
     def __init__(self, category: str, model_dir: str) -> None:
         self.category = category
         self.cache = json.loads((Path(model_dir) / "ref_scores.json").read_text())
+        rule_file = Path(model_dir) / "rule.txt"   # "midpoint" for the separable set; default: the reference rule
+        self.rule = rule_file.read_text().strip() if rule_file.exists() else "reference"
         self.threshold = None
 
     def _raw(self, image: np.ndarray) -> float:
@@ -40,6 +44,9 @@ class CachedReference:
     def calibrate(self, images, labels) -> None:
         s = np.array([self.score(im) for im in images])
         lab = np.asarray(labels)
+        if self.rule == "midpoint":   # middle of the gap between good and defective calibration scores
+            self.threshold = float((s[lab == 0].max() + s[lab == 1].min()) / 2.0)
+            return
         # just below the lowest defective score (reference rule): predict 1 exactly when score >= that score
         self.threshold = float(np.nextafter(s[lab == 1].min(), -np.inf))
 

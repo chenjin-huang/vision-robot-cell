@@ -97,6 +97,7 @@ def main() -> int:
                      for it in C.list_test(data, cat)}
             (sep_root / cat).mkdir(parents=True, exist_ok=True)
             (sep_root / cat / "ref_scores.json").write_text(json.dumps(cache))
+            (sep_root / cat / "rule.txt").write_text("midpoint\n")
         for b in BROKEN:
             r = gate(f"eval.N4b.broken_detectors:{b}", seeds[0], out / "broken_separable",
                      extra + ["--skip-train", "--no-stress", "--model-dir", str(sep_root)])

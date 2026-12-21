@@ -19,8 +19,11 @@ EXPECTED_EVAL_SIZES = {"metal_nut": (15, 64), "screw": (29, 83), "transistor": (
 CAL_FRACTION = 0.30
 N_SPLITS = 20
 
-MAX_ESCAPE = 0.02           # defective predicted good, totals over 20 splits
+# FROZEN with the amendment of 2026-12-21 (Decisions 13-16).
+GATED_CATEGORIES = ("metal_nut", "transistor")   # screw: run and reported with every check, not gated (Decision 13)
+MAX_ESCAPE = {"metal_nut": 0.02, "transistor": 0.04, "screw": 0.02}  # screw's value is a reported reference line only
 MAX_FALSE_REJECT = 0.10     # good predicted defective, totals over 20 splits
+BEST_FR_LIMITS = (0.05, 0.10, 0.20, 0.30)       # best-threshold escape table (spec: for screw; computed for all)
 MIN_AUROC = 0.95            # mean over 20 splits
 MAX_MEDIAN_MS = 10.0
 MAX_P99_MS = 20.0
@@ -176,3 +179,40 @@ def threshold_consistent(scores: np.ndarray, preds: np.ndarray) -> tuple[bool, f
     lo = s[p == 0].max() if (p == 0).any() else -math.inf
     hi = s[p == 1].min() if (p == 1).any() else math.inf
     return bool(lo < hi), float(lo if (p == 0).any() else hi - 1.0 if math.isfinite(hi) else 0.0)
+
+
+def best_threshold(scores, labels, masks, fr_limit: float = MAX_FALSE_REJECT, files=None, types=None) -> dict:
+    """Best-threshold analysis (spec; Decision 14). Per split, on the evaluation images only: the threshold with the
+    fewest escapes whose false-reject rate is within fr_limit (the lowest t with #(good > t) <= floor(fr_limit *
+    n_good)), and among those the fewest false rejects (t raised to just below the next defective score); predict 1
+    iff score > t. An oracle that shows what the scores could reach; not a deployable rule.
+    Returns totals and, if files are given, the images that escape (with splits escaped in / evaluated in)."""
+    s = np.asarray(scores, float)
+    lab = np.asarray(labels).astype(int)
+    esc = nd = fr = ng = 0
+    n_esc = np.zeros(len(s), int)
+    n_ev = np.zeros(len(s), int)
+    for m in masks:
+        ev = ~np.asarray(m)
+        g = np.sort(s[ev & (lab == 0)])
+        k = int(math.floor(fr_limit * len(g) + 1e-9))
+        t = g[len(g) - 1 - k]                       # lowest threshold within the limit: fewest escapes
+        above = s[ev & (lab == 1) & (s > t)]
+        if above.size:                              # tie-break: same escapes, fewest false rejects
+            t = max(t, float(np.nextafter(above.min(), -np.inf)))
+        else:
+            t = max(t, float(s[ev].max()))
+        e_mask = (lab == 1) & ev & (s <= t)
+        esc += int(e_mask.sum())
+        nd += int(((lab == 1) & ev).sum())
+        fr += int(((lab == 0) & ev & (s > t)).sum())
+        ng += int(((lab == 0) & ev).sum())
+        n_esc += e_mask
+        n_ev += ev
+    out = {"fr_limit": fr_limit, "escape": esc / nd, "false_reject": fr / ng, "escapes": esc, "defective": nd,
+           "false_rejects": fr, "good": ng}
+    if files is not None:
+        out["escaping_images"] = [{"file": files[i], "defect_type": types[i], "splits_escaped": int(n_esc[i]),
+                                   "splits_evaluated": int(n_ev[i])}
+                                  for i in np.argsort(-n_esc, kind="stable") if n_esc[i] > 0]
+    return out
