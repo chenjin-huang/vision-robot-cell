@@ -7,6 +7,8 @@
      dataset's test counts (115 and 100 images). Submissions 503beee (loop 1) and 465e3aa (loop 2).
      "FP16 with the nearest-patch distance in FP32": the training logs in both runs ("17 head layers in FP32"),
      eval/N4b/SELFTEST.md section 11, src/vrc/NOTES_N4b.md.
+     Exception: the reference's screw escape (11.33% mean over seeds 1–3 at 10% false reject, best threshold) comes from the
+     evaluator's self-test, eval/N4b/SELFTEST.md, not from results/.
      Images are not shown; if any are added: "MVTec AD, Bergmann et al., CVPR 2019, CC BY-NC-SA 4.0". -->
 
 # N4b: the scores were good enough. The threshold wasn't.
@@ -90,11 +92,11 @@ Both are inside the limits, so the gap is in where the threshold was put, not in
   - The limit allows 22 escapes over the 20 splits, and this one image used 15 (loop 1) and 17 (loop 2). That left room for only 5–7 more. Neither rule was that precise from so few examples.
 
 ## Screw: the method's limit, reported honestly
-Before the builder started, the evaluator's self-test showed that PatchCore can't meet the limits on `screw`, even with an ideal threshold.
+Before the builder started, the evaluator's self-test showed that PatchCore can't meet the limits on `screw`, even with an ideal threshold. The evaluator's reference PatchCore let 11.33% of screw defects escape at the best threshold with 10% false reject (mean of three seeds).
 
-So screw stays in every run and report, but it is not gated (Decision 13). On these two runs, at the best threshold:
+So screw stays in every run and report, but it is not gated (Decision 13). The builder's own detector, on its two gate runs, at the best threshold:
 
-| False-reject limit | Screw escape, loop 1 | Loop 2 |
+| False-reject limit | Builder's detector, screw escape, loop 1 | Loop 2 |
 | --- | --- | --- |
 | 5% | 12.23% | 13.25% |
 | 10% | 10.48% | 9.04% |
@@ -107,7 +109,7 @@ So screw stays in every run and report, but it is not gated (Decision 13). On th
 
 ## Other things the stress set showed (not gated)
 - **Rotating a transistor ±5°** pushed almost every good part over the threshold (96.67% false reject in loop 2).
-  - **Why:** that category's "misplaced" defect is a rotated or shifted part, so the detector is right to be sensitive.
+  - **Why:** that category's "misplaced" defect is a rotated or shifted part, so the detector is right to be sensitive. As the spec notes, a rotated transistor may count as "misplaced", so the ground truth there is unclear; the score shift is the main number (the median good score moved 7.59–8.47 above its previous level, past the threshold).
   - **The cost:** a real line would need the parts fixtured.
 - **JPEG quality 50** raised false rejects to 15.00% on transistor and 22.73% on metal_nut (loop 2).
 - **Unknown parts:** every good image from the other two categories was flagged as defective. Nothing unknown gets waved through.
