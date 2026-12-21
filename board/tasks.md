@@ -67,6 +67,13 @@ Status values: `todo` · `doing` · `submitted` · `pass` · `fail` · `blocked 
 
 **Candidate follow-up (not started, needs its own spec and CJ's approval):** calibration from held-out good parts as a new milestone: set the threshold from a larger set of good images held out of training, instead of from a few labelled test images per split.
 
+Candidate requirements for that future spec (not started; need CJ's approval):
+1. **Threshold from held-out good parts:** hold back part of train/good from training (e.g. 20–30%) and set the threshold from those scores, targeting a stated false-reject rate.
+2. **Development vs locked test set**, fixed in the spec before any work: the builder may study and tune on the development set (including its defects); the gate uses only the locked test set. Never remove or re-label test images after results are seen.
+3. **Hard-case list:** a tracked file across runs and milestones (image, defect type, score, splits failed), starting from N4b's escapes (metal_nut color/004, transistor misplaced/002), false rejects (transistor good/014) and the 16 screw escapes.
+4. **Three-way decision:** pass / reject / send to human review for scores in an uncertain band; gate escapes and false rejects on the automatic decisions, plus a limit on the review share (e.g. ≤ 5%).
+5. **Unusual good parts** (like good/014) stay in training data; robustness to them belongs in the method, not in removing them.
+
 ## Team metrics (fill per milestone)
 
 | Milestone | Gate first try? | Loops | Times CJ stepped in | Problems found after pass | Usage note |
