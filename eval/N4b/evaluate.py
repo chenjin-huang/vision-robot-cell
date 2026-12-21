@@ -120,7 +120,8 @@ def run_training(detector: str, category: str, data: Path, model_dir: Path, scra
         rc = p.returncode
     except subprocess.TimeoutExpired:
         rc = "timeout"
-    return {"ran": True, "cmd": " ".join(cmd), "returncode": rc, "wall_s": round(time.time() - t0, 1),
+    log.write_text(C.public_paths(log.read_text(errors="replace")))   # results/ is public: no home paths
+    return {"ran": True, "cmd": C.public_paths(" ".join(cmd)), "returncode": rc, "wall_s": round(time.time() - t0, 1),
             "ok": rc == 0 and model_dir.exists()}
 
 
@@ -414,6 +415,7 @@ def write_report(path: Path, res: dict) -> None:
              f"calibration = round-half-up(30%) per stratum")
     L.append(f"- Wall time: {res['wall_s']:.0f} s")
     L.append("- Images: MVTec AD, Bergmann et al., CVPR 2019, CC BY-NC-SA 4.0")
+    L.append("- Paths: the home directory is written as `~` and repo paths are relative (results/ is public)")
     L.append("")
     L.append(f"## Verdict: **{res['verdict']}**")
     L.append("")
@@ -657,6 +659,7 @@ def run_gate(a) -> int:
     (out_dir / "versions.json").write_text(json.dumps(res["versions"], indent=1))
     (out_dir / "results.json").write_text(json.dumps(res, indent=1, default=float))
     write_report(out_dir / "report.md", res)
+    C.scrub_dir(out_dir)   # every path in results/: home -> '~', repo root -> relative (specs: repo is public)
     if not a.keep_scratch:
         shutil.rmtree(scratch, ignore_errors=True)
     print(f"{res['verdict']}  ->  {out_dir}")

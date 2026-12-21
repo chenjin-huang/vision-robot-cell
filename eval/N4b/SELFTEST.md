@@ -143,6 +143,14 @@ NVIDIA GeForce RTX 5080, driver 580.159.03, CUDA 13.0 driver API / CUDA 12.8 tor
   - transistor: escape 3.8–7.5%, false reject 5.1–8.8%.
 - **Rotation ±5°:** transistor's good parts are pushed over the threshold (false reject 58–100%), as expected, since misplacement is one of its defect types. screw is sensitive to every perturbation (false reject 24–66%).
 
+## 11. Submission compliance checklist (added after the N4b-3 gate, run `20261221T074047Z_seed189134749`)
+- **Engine precision:** the submitted engine (`503beee`) is TensorRT FP16, with the nearest-patch distance step kept in FP32. Sources, all read-only:
+  - `src/vrc/defect_train.py`, `build_engine`: `BuilderFlag.FP16` is set, TF32 is cleared and `OBEY_PRECISION_CONSTRAINTS` is set. Every `/head/` layer (the nearest-memory-bank distance and the max over patches) gets `layer.precision = trt.float32` and FP32 output types.
+  - Each gate training log (`train_<cat>.log`) prints `engine: 166 layers, 17 head layers in FP32`.
+  - The `model.engine` sha256 values in `~/vrc_models/N4b/submission/` match the run's `engine_hash.json`.
+  - The builder's `src/vrc/NOTES_N4b.md` says the same.
+- **Paths in results:** since `results/` is public, the harness now writes every path with the home directory as `~` and repo paths as relative ones (`common.public_paths`, applied to the training logs, the `cmd` field and, at the end, every text file in the run folder). Run `20261221T074047Z_seed189134749` was rewritten this way after the run; only path strings changed.
+
 ## Appendix: generated tables (re-scored under Decisions 13–16)
 
 ## Reference runs (re-scored under Decisions 13-16)

@@ -38,6 +38,30 @@ DEFAULT_MODEL_ROOT = Path(os.path.expanduser("~/vrc_models/N4b"))
 
 IMG_EXT = (".png",)
 
+# ---- public paths: everything written to results/ goes through public_paths() (the repo is public) ----
+_REPO_ROOT = str(Path(__file__).resolve().parents[2])
+_HOME = os.path.expanduser("~")
+
+
+def public_paths(text: str) -> str:
+    """Repo root -> relative path, home directory -> '~'. Changes only path strings."""
+    for root in {_REPO_ROOT, os.path.realpath(_REPO_ROOT)}:
+        text = text.replace(root + os.sep, "").replace(root, ".")
+    for home in {_HOME, os.path.realpath(_HOME)}:
+        if home and home != os.sep:
+            text = text.replace(home + os.sep, "~" + os.sep).replace(home, "~")
+    return text
+
+
+def scrub_dir(out_dir: Path) -> None:
+    """Apply public_paths() to every text file in a results folder, in place."""
+    for p in sorted(Path(out_dir).rglob("*")):
+        if p.is_file() and p.suffix in (".md", ".json", ".csv", ".txt", ".log"):
+            t = p.read_text(errors="replace")
+            s = public_paths(t)
+            if s != t:
+                p.write_text(s)
+
 
 # ------------------------------------------------------------------------------------------------ dataset
 def list_test(data_root: Path, category: str) -> list[dict]:
