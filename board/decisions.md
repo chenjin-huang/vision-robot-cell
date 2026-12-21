@@ -36,3 +36,4 @@
 | 2026-12-19 | N4a Decision 15: builder must not read eval/N4a/ or eval/N3/ beyond the smoke command (proposed by the orchestrator, confirmed by CJ) |
 | 2026-12-20 | N4a known issues (not fixed; gate passed): locate calls cv2.setRNGSeed(1), changing OpenCV's global random state (fix when the code is next touched, with a re-gate); "missed resolvable" passed with 0 margin (1 of 44; the reference found that box); harsh-light median 47.5 ms, near the 50 ms limit (stress only) |
 | 2026-12-21 | Approved `specs/N4b.md` (frozen), Decisions 1–12; thresholds provisional until the evaluator's self-test (Decision 3) |
+| 2026-12-21 | N4b amended after the self-test (Decisions 13–16): screw reported, not gated; "near" judged at the best threshold; escape limits metal_nut 2%, transistor 4%; thresholds frozen |
