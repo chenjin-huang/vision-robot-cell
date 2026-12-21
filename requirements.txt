@@ -1,3 +1,15 @@
 mujoco>=4.1
 numpy>=2.0
 opencv-python>=5.1
+# N4b (specs/N4b.md, Versions; Decision 9). Exact pins; the self-test, reference and every gate use these.
+# torch/torchvision come from the CUDA 12.8 index: pip install --extra-index-url https://download.pytorch.org/whl/cu128 -r requirements.txt
+# ONNX opset for export: 17 (pass opset_version=17; anomalib's own default is 14)
+# tensorrt-cu12 provides the `tensorrt` Python module (bindings + libs) built for CUDA 12; supports sm_120 (RTX 5080).
+# anomalib pulls in opencv-python-headless; after installing, keep opencv-python's cv2:
+#   pip install --force-reinstall --no-deps opencv-python==5.1.0.95
+torch==2.11.0+cu128
+torchvision==0.26.0+cu128
+anomalib==2.9.1
+tensorrt-cu12==10.16.1.11
+onnx==1.24.0
+opencv-python-headless==5.1.0.95
