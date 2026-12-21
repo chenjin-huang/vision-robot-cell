@@ -12,4 +12,6 @@ torchvision==0.26.0+cu128
 anomalib==2.9.1
 tensorrt-cu12==10.16.1.11
 onnx==1.24.0
+# CUDA runtime bindings for a torch-free TensorRT inference path (also a torch dependency)
+cuda-bindings==12.9.11
 opencv-python-headless==5.1.0.95
