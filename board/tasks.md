@@ -56,7 +56,7 @@ Status values: `todo` · `doing` · `submitted` · `pass` · `fail` · `blocked 
 | ID | Task | Owner | Status | Loop | Notes |
 |---|---|---|---|---|---|
 | N4b-0 | Approve `specs/N4b.md` | CJ | pass | `bdfc6be` | APPROVED 2026-12-21 (Decisions 1–12). Thresholds provisional until CJ reviews `SELFTEST.md`. Builder max 2 loops |
-| N4b-1 | Pin torch (CUDA 12.8+), anomalib, tensorrt, onnx and the ONNX opset in `requirements.txt`; evaluator harness, train-only symlink tree, smoke test, `reference_patchcore.py`, `SELFTEST.md` in `eval/N4b/` | evaluator | in progress | — | Reference on 3 seeds, five broken detectors, timing, dataset checksum, split sizes. Stop and ask CJ if the reference fails screw's false-reject limit (Decision 12) |
+| N4b-1 | Pin torch (CUDA 12.8+), anomalib, tensorrt, onnx and the ONNX opset in `requirements.txt`; evaluator harness, train-only symlink tree, smoke test, `reference_patchcore.py`, `SELFTEST.md` in `eval/N4b/` | evaluator | blocked (needs dataset) | — | Versions pinned `83bb0e1` (torch 2.11.0+cu128, anomalib 2.9.1, tensorrt-cu12 10.16.1.11, onnx 1.24.0, opset 17; N4a smoke still OK). Harness `b4d5a3d`, checked on synthetic images only; `SELFTEST.md` INCOMPLETE until MVTec AD is at `~/data/mvtec_ad`. Remaining: checksum, `selftest.py` (reference seeds 1–3, five broken detectors, timing), Decision 12 check. ~110k subagent tokens so far |
 | N4b-2 | Build `src/vrc/defect.py` + `vrc.defect_train` until `SMOKE: OK` | builder-sim | blocked (needs CJ) | — | Starts only after CJ freezes the thresholds |
 
 ## Team metrics (fill per milestone)
