@@ -57,7 +57,8 @@ Status values: `todo` · `doing` · `submitted` · `pass` · `fail` · `blocked 
 |---|---|---|---|---|---|
 | N4b-0 | Approve `specs/N4b.md` | CJ | pass | `bdfc6be` | APPROVED 2026-12-21 (Decisions 1–12). Thresholds provisional until CJ reviews `SELFTEST.md`. Builder max 2 loops |
 | N4b-1 | Pin versions in `requirements.txt` (torch CUDA 12.8+, anomalib, tensorrt, onnx, cuda-bindings, ONNX opset); evaluator harness, train-only tree (hard links, no symlinks), smoke test, `reference_patchcore.py`, `SELFTEST.md` in `eval/N4b/` | evaluator | pass | — | Versions `83bb0e1`, `a8f4048`; harness `b4d5a3d`, `acf6549`, `078a16d` (Decisions 13–16: screw reported only, escape metal_nut 2% / transistor 4%, best-threshold analysis). Reference near on 3 of 3 seeds at the best threshold (metal_nut 0.62–1.02%, transistor 1.79–2.32% escape). Five broken detectors fail their intended check on the gated categories. Thresholds frozen by CJ. ~470k subagent tokens over 3 rounds (110k + 159k + 200k; about 1.5× N4a's harness) |
-| N4b-2 | Build `src/vrc/defect.py` + `vrc.defect_train` until `SMOKE: OK` | builder-sim | in progress | 1 | Loop 1 of max 2. Must not read `eval/N4b/` (smoke command only) or any `test/` image or label |
+| N4b-2 | Build `src/vrc/defect.py` + `vrc.defect_train` until `SMOKE: OK` | builder-sim | done | 1 | `503beee`. Loop 1 of max 2. Own PatchCore-style code (wide_resnet50_2 via timm, 10% coreset, NN distance in FP32), TRT FP16 engine, no torch at inference; threshold mean+2σ of calibration goods, lowered toward the lowest calibration defect but never below the highest calibration good. SMOKE: OK (re-run by orchestrator with retraining). Builder also ran `evaluate.py --help` once (procedure text only, no numbers). ~45k subagent tokens |
+| N4b-3 | Gate on a fresh seed | evaluator | in progress | 1 | |
 
 ## Team metrics (fill per milestone)
 
