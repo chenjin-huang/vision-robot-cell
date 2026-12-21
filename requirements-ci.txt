@@ -1,0 +1,4 @@
+# CI smoke job only (GitHub runners: no GPU, no dataset). Full pinned set: requirements.txt.
+mujoco>=4.1
+numpy>=2.0
+opencv-python>=5.1
