@@ -9,6 +9,8 @@
      eval/N4b/SELFTEST.md section 11, src/vrc/NOTES_N4b.md.
      Exception: the reference's screw escape (11.33% mean over seeds 1–3 at 10% false reject, best threshold) comes from the
      evaluator's self-test, eval/N4b/SELFTEST.md, not from results/.
+     Chart media/n4b_threshold_chart.png: rendered by sim/render_n4b_chart.py from media/n4b_chart_data.json,
+     the evaluator's export of the two runs (eval/N4b/export_chart_data.py, commit 43a9d38).
      Images are not shown; if any are added: "MVTec AD, Bergmann et al., CVPR 2019, CC BY-NC-SA 4.0". -->
 
 # N4b: the scores were good enough. The threshold wasn't.
@@ -74,6 +76,9 @@ The gate also reports a **best threshold**: per split, the threshold chosen on t
 | Loop 2 | 1.02% / 5.00% | 2.50% / 3.10% |
 
 Both are inside the limits, so the gap is in where the threshold was put, not in the scores.
+
+![Good and defective scores per category, with each split's threshold for the best threshold and both loops' rules](media/n4b_threshold_chart.png)
+*Each dot is one test image; each tick is one split's threshold. Gate runs 20261221T074047Z_seed189134749 (loop 1) and 20261221T075211Z_seed359849570 (loop 2); rule thresholds inferred from predictions. Images: MVTec AD, Bergmann et al., CVPR 2019, CC BY-NC-SA 4.0.*
 
 **Loop 1's rule** started at the mean plus two standard deviations of the calibration good scores, and never went below the highest calibration good.
 - **What went wrong:** one good transistor image scores higher than four defective ones.

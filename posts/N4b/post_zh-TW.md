@@ -6,6 +6,8 @@
      transistor 18 + 12）由規格的切分表與資料集測試張數（115 與 100 張）推算。提交 commit：503beee（第 1 輪）、465e3aa（第 2 輪）。
      「FP16，最近鄰距離保留 FP32」：兩次執行的訓練紀錄（"17 head layers in FP32"）、eval/N4b/SELFTEST.md 第 11 節、src/vrc/NOTES_N4b.md。
      例外：參考偵測器的 screw 漏檢（種子 1–3 平均 11.33%，誤剔率 10%，最佳門檻）來自評估代理的自我測試 eval/N4b/SELFTEST.md，不是 results/。
+     圖表 media/n4b_threshold_chart.png：由 sim/render_n4b_chart.py 依 media/n4b_chart_data.json 繪製，
+     該檔是評估代理從兩次執行匯出的資料（eval/N4b/export_chart_data.py，commit 43a9d38）。
      文中不放影像；若加入，需註明 "MVTec AD, Bergmann et al., CVPR 2019, CC BY-NC-SA 4.0"。 -->
 
 # N4b：分數夠好，門檻不夠好
@@ -71,6 +73,9 @@ N4b 是第一個使用真實影像的里程碑。任務來自工廠：只用**�
 | 第 2 輪 | 1.02%／5.00% | 2.50%／3.10% |
 
 兩者都在門檻內，所以差距在門檻放在哪裡，不在分數本身。
+
+![各類別良品與瑕疵品的分數，以及每次切分的最佳門檻與兩輪規則的門檻](media/n4b_threshold_chart.png)
+*每個點是一張測試影像；每條刻度是一次切分的門檻。關卡執行 20261221T074047Z_seed189134749（第 1 輪）與 20261221T075211Z_seed359849570（第 2 輪）；規則門檻由預測結果推得。影像：MVTec AD, Bergmann et al., CVPR 2019, CC BY-NC-SA 4.0。*
 
 **第 1 輪的規則**從校準良品分數的平均加兩個標準差起算，且不低於校準良品的最高分。
 - **出了什麼問題：**有一張良品 transistor 影像的分數比四張瑕疵品還高。
