@@ -53,7 +53,7 @@ def main() -> int:
     ap.add_argument("--out", default=str(C.DEFAULT_MODEL_ROOT / "selftest_results"))
     ap.add_argument("--data", default=str(C.DEFAULT_DATA))
     ap.add_argument("--model-root", default=str(C.DEFAULT_MODEL_ROOT))
-    ap.add_argument("--only", choices=["reference", "broken", "all"], default="all")
+    ap.add_argument("--only", choices=["reference", "broken", "separable", "all"], default="all")
     ap.add_argument("--extra", default="", help="extra args for evaluate.py, space separated")
     a = ap.parse_args()
     out = Path(a.out)
@@ -84,6 +84,22 @@ def main() -> int:
         for b in BROKEN:
             r = gate(f"eval.N4b.broken_detectors:{b}", seeds[0], out / "broken",
                      extra + ["--skip-train", "--no-stress", "--model-dir", str(cache_root)])
+            print(summary(r), flush=True)
+    if a.only in ("separable", "all"):
+        # Same detectors on a perfectly separable score cache (label + uniform noise in [0, 0.5)), so the control
+        # passes every check and each broken detector's failure is not mixed with the reference's own failures.
+        import numpy as np
+        sep_root = Path(a.model_root) / "selftest_cached_separable"
+        data = Path(a.data)
+        rng = np.random.default_rng(0)
+        for cat in C.CATEGORIES:
+            cache = {image_key(C.load_rgb(data / it["file"], cat)): float(it["label"] + 0.5 * rng.random())
+                     for it in C.list_test(data, cat)}
+            (sep_root / cat).mkdir(parents=True, exist_ok=True)
+            (sep_root / cat / "ref_scores.json").write_text(json.dumps(cache))
+        for b in BROKEN:
+            r = gate(f"eval.N4b.broken_detectors:{b}", seeds[0], out / "broken_separable",
+                     extra + ["--skip-train", "--no-stress", "--model-dir", str(sep_root)])
             print(summary(r), flush=True)
     return 0
 

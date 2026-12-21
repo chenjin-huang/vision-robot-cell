@@ -9,7 +9,7 @@ Full gate (evaluator only, once per submission, fresh random seed):
 
     python eval/N4b/evaluate.py --detector vrc.defect:DefectDetector --mode gate
 
-Per category the harness: builds a train-only symlink tree (<category>/train/good/ only), runs the training command
+Per category the harness: builds a train-only tree of hard links or copies (<category>/train/good/ only, no symlinks), runs the training command
 with --seed 0 into a model_dir outside the repo, then starts the detector in its own process (eval/N4b/worker.py),
 makes 20 stratified 30/70 calibration/evaluation splits from the run's seed, and checks every gated item. A second,
 fresh process re-runs split 0 for reproducibility. The reference (eval/N4b/reference_patchcore.py) scores the same
@@ -42,8 +42,8 @@ for _p in (str(REPO / "src"), str(REPO)):
 from eval.N4b import common as C  # noqa: E402
 
 # Dataset checksum, tree method (common.dataset_tree_sha256 over metal_nut, screw, transistor). From SELFTEST.md.
-EXPECTED_DATASET_SHA256 = None
-EXPECTED_DATASET_FILES = None
+EXPECTED_DATASET_SHA256 = "8626de8b162a03af603e47e0404258dcdf46572e422f1f2dca9390f445a23e69"
+EXPECTED_DATASET_FILES = 1386
 
 REFERENCE = "eval.N4b.reference_patchcore:ReferencePatchCore"
 SUBMISSION = "vrc.defect:DefectDetector"
@@ -83,13 +83,18 @@ def train_command(detector: str, category: str, train_root: Path, out: Path) -> 
 
 
 def build_train_only_tree(data: Path, category: str, root: Path) -> Path:
-    """<root>/<category>/train/good/<file> -> symlinks to the dataset's train/good images, nothing else."""
+    """<root>/<category>/train/good/<file>: hard links (copies if on another filesystem) of the dataset's train/good
+    images, nothing else. No symlinks, so nothing in the tree resolves into the dataset folder (Decision 10)."""
     if root.exists():
         shutil.rmtree(root)
     dst = root / category / "train" / "good"
     dst.mkdir(parents=True)
     for f in C.list_train_good(data, category):
-        os.symlink(f.resolve(), dst / f.name)
+        try:
+            os.link(f, dst / f.name)
+        except OSError:
+            shutil.copy2(f, dst / f.name)
+    assert not any(p.is_symlink() for p in root.rglob("*")), "train-only tree must not contain symlinks"
     for p in [root, *root.rglob("*")]:
         assert "test" not in p.relative_to(root.parent).parts, f"train-only tree contains test/: {p}"
     assert "test" not in root.resolve().parts, f"train-only root path contains a 'test' component: {root}"
@@ -254,9 +259,13 @@ def analyse(cat: str, items: list[dict], masks: list[np.ndarray], w: dict, rep: 
     else:
         rs = np.array(rep["scores"])
         bad = [i for i in range(len(s)) if not C.repro_close(float(s[i]), float(rs[i]))]
-        pred_same = rep["splits"][0]["preds"] == w["splits"][0]["preds"]
+        pa, pb = w.get("preds_all_split0"), rep.get("preds_all_split0")
+        n_pred_diff = sum(x != y for x, y in zip(pa, pb)) if pa is not None and pb is not None and len(pa) == len(
+            pb) else None
+        pred_same = n_pred_diff == 0
         chk["reproducibility"] = {"pass": (not bad) and pred_same, "value": float(np.max(np.abs(rs - s))),
-                                  "detail": f"{len(bad)} scores outside tolerance; predictions identical: {pred_same}"}
+                                  "detail": f"all {len(s)} test images: {len(bad)} scores outside tolerance, "
+                                            f"{n_pred_diff} predictions differ (threshold from split 0)"}
     out["interface_predict_before_calibrate"] = w.get("predict_before_calibrate")
     out["engine_load_s"] = w.get("load_s")
     out["worst_split"] = {
@@ -276,7 +285,7 @@ def analyse(cat: str, items: list[dict], masks: list[np.ndarray], w: dict, rep: 
     if stress and "stress" in w:
         sp0 = w["splits"][0]
         ev0 = np.array(sp0["eval_idx"])
-        clean_pred = np.array(w["stress_clean_preds"])
+        clean_pred = np.array(w["preds_all_split0"])
         ok_rule, t_hat = C.threshold_consistent(s, clean_pred)
         good = lab == 0
         margin = float(t_hat - np.median(s[good])) if t_hat is not None else float("nan")

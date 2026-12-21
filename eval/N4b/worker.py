@@ -118,6 +118,13 @@ def main() -> int:
             if job.get("repro_only"):
                 break
 
+        # ---- predictions for all test images with the threshold from split 0 (reproducibility, stress) ----
+        if job["cal_indices"]:
+            res["stage"] = "predict_all"
+            cal_idx = list(job["cal_indices"][0])
+            det.calibrate([imgs[i] for i in cal_idx], labels[cal_idx].copy())
+            res["preds_all_split0"] = [int(det.predict(im)) for im in imgs]
+
         # ---- timing (spec, Timing): 50 warm-up, 1,000 timed score calls cycling through the test images ----
         if job.get("timing"):
             res["stage"] = "timing"
@@ -135,9 +142,7 @@ def main() -> int:
         # ---- stress (reported only); threshold from calibrate() on split 0 ----
         if job.get("stress"):
             res["stage"] = "stress"
-            cal_idx = list(job["cal_indices"][0])
-            det.calibrate([imgs[i] for i in cal_idx], labels[cal_idx].copy())
-            st = {}
+            st = {}   # threshold still from calibrate() on split 0 (above)
             for kind in STRESS_KINDS:
                 sc, pr = [], []
                 for im in imgs:
@@ -146,7 +151,6 @@ def main() -> int:
                     pr.append(int(det.predict(p)))
                 st[kind] = {"scores": sc, "preds": pr}
             res["stress"] = st
-            res["stress_clean_preds"] = [int(det.predict(im)) for im in imgs]
             other = {}
             for oc, files in job.get("other_good", {}).items():
                 pr, err = [], 0
