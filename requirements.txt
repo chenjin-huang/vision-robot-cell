@@ -12,6 +12,8 @@ torchvision==0.26.0+cu128
 anomalib==2.9.1
 tensorrt-cu12==10.16.1.11
 onnx==1.24.0
+# timm: backbone loader used by vrc.defect_train (wide_resnet50_2, timm default weights; tag and SHA-256 in src/vrc/NOTES_N4b.md)
+timm==1.0.32
 # CUDA runtime bindings for a torch-free TensorRT inference path (also a torch dependency)
 cuda-bindings==12.9.11
 opencv-python-headless==5.1.0.95
