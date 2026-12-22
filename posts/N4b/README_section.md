@@ -1,4 +1,5 @@
-<!-- DRAFT, not applied to README.md yet.
+<!-- Published 2026-12-22 on Medium: https://medium.com/@cjhuanglab/the-scores-were-good-enough-the-threshold-wasnt-012527dab1c5
+     Applied to README.md.
      Source of every number: results/N4b/20261221T074047Z_seed189134749/ (loop 1) and results/N4b/20261221T075211Z_seed359849570/ (loop 2) (report.md, failure_report.md).
      The N4b status row (FAIL, both gate links) is already in README.md. -->
 

@@ -1,4 +1,4 @@
-<!-- DRAFT, not published.
+<!-- Published 2026-12-22 on Medium (https://medium.com/@cjhuanglab/the-scores-were-good-enough-the-threshold-wasnt-012527dab1c5), dev.to and Hashnode.
      Every number comes from the two gate runs:
        loop 1: results/N4b/20261221T074047Z_seed189134749/ (report.md, failure_report.md, results.json, scores.csv)
        loop 2: results/N4b/20261221T075211Z_seed359849570/ (same files)
@@ -85,7 +85,7 @@ Both are inside the limits, so the gap is in where the threshold was put, not in
 - **The effect:** in the 6 splits where it landed in the calibration set, the floor put the threshold above those defects. Escape in those splits was 10.1% (17/168), against 3.83% (15/392) in the other 14.
 
 **Loop 2's rule** fixed that. It models the good scores with the median and median absolute deviation, so one outlier barely moves it. It then minimises estimated escape plus estimated false reject within a fixed band.
-- **The outlier problem was gone,** but the new threshold sat too high instead.
+- **The outlier problem was gone,** but the new threshold sat mostly too high instead.
 - **The cost:** it used only 4.00% and 2.74% of the 10% false-reject allowance, and escapes went up to match.
 - **An example:** on metal_nut, 8 of the 33 escapes scored above every good test image, so catching them would have cost nothing.
 
@@ -146,7 +146,7 @@ I stopped at the two loops I had set (Decision 4) and didn't change the limits a
 
 The good-only stress result shows why the split size matters. With only 7–18 good images per split, even a threshold set from good parts alone is too noisy: one high or low good score moves it a long way.
 
-A possible follow-up, not started: set the threshold from hundreds of good parts held out of training, instead of a few labelled test images per split. It would be a new milestone with its own spec.
+A possible follow-up, not started: set the threshold from dozens of good parts held out of training, instead of a few labelled test images per split. It would be a new milestone with its own spec.
 
 Code, spec and both gate results: https://github.com/chenjin-huang/vision-robot-cell
 Results: `results/N4b/20261221T074047Z_seed189134749/` (loop 1) and `results/N4b/20261221T075211Z_seed359849570/` (loop 2)
