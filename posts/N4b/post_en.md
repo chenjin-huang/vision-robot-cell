@@ -1,4 +1,6 @@
-<!-- Published 2026-12-22 on Medium (https://medium.com/@cjhuanglab/the-scores-were-good-enough-the-threshold-wasnt-012527dab1c5), dev.to and Hashnode.
+<!-- Published 2026-12-22 on Medium (https://medium.com/@cjhuanglab/the-scores-were-good-enough-the-threshold-wasnt-012527dab1c5),
+     dev.to (https://dev.to/cjhuanglab/the-scores-were-good-enough-the-threshold-wasnt-1991) and Hashnode, Part 5 (https://cjhuanglab.hashnode.dev/the-scores-were-good-enough-the-threshold-wasn-t).
+     dev.to and Hashnode corrected to "dozens" on 2026-12-22.
      Every number comes from the two gate runs:
        loop 1: results/N4b/20261221T074047Z_seed189134749/ (report.md, failure_report.md, results.json, scores.csv)
        loop 2: results/N4b/20261221T075211Z_seed359849570/ (same files)

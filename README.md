@@ -138,6 +138,7 @@ Two gate runs on MVTec AD (MVTec AD, Bergmann et al., CVPR 2019, CC BY-NC-SA 4.0
   Screw 只報告、不計分（決策 13）：誤剔率 10% 時，最佳門檻漏檢率為 10.48%／9.04%。
 - Closed after the 2 loops allowed (Decision 4); limits unchanged after the builder submitted (Decision 3). Candidate follow-up, not started: a threshold from held-out good parts.
   在允許的 2 輪後結案（決策 4）；建構代理提交後門檻未變（決策 3）。可能的後續（尚未開始）：用保留的良品設定門檻。
+- Write-up / 完整文章: [Medium](https://medium.com/@cjhuanglab/the-scores-were-good-enough-the-threshold-wasnt-012527dab1c5) · [dev.to](https://dev.to/cjhuanglab/the-scores-were-good-enough-the-threshold-wasnt-1991) · [Hashnode](https://cjhuanglab.hashnode.dev/the-scores-were-good-enough-the-threshold-wasn-t)
 
 ## How this repo works
 - This project is built with an AI agent team: a builder agent writes the code, an independent evaluator agent runs each gate, and CJ writes the specs and approves every step (see `CLAUDE.md`). For N1, the test harness was written and checked against deliberately broken solvers before any solver code existed; an independent evaluator agent then ran the gate once on a fresh random seed.
