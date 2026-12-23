@@ -45,6 +45,7 @@ Gate run [`20261216T021544Z_seed1014274369`](results/N1/20261216T021544Z_seed101
   位置誤差接近浮點數捨入誤差（中位數 2.3e-16 m），原因是模擬中的機械手臂模型是完全精確的；這不代表實體手臂的精度，實體誤差將在 N5 量測，預期為毫米等級。
 - Method: closed-form geometric initial guesses (including elbow-up／elbow-down, 手肘朝上／朝下), refined with Levenberg–Marquardt inside the joint limits ([`src/vrc/NOTES_N1.md`](src/vrc/NOTES_N1.md)).
   方法：以幾何閉式解產生初始猜測，再以 Levenberg–Marquardt 在關節極限內精修。
+- Write-up / 完整文章: [Medium](https://medium.com/@cjhuanglab/letting-an-ai-agent-team-write-robot-code-without-grading-its-own-homework-d87f7d0fb6c6) · [dev.to](https://dev.to/cjhuanglab/letting-an-ai-agent-team-write-robot-code-without-grading-its-own-homework-35gd) · [Hashnode](https://cjhuanglab.hashnode.dev/letting-an-ai-agent-team-write-robot-code-without-grading-its-own-homework)
 
 ### N2 — Hand-eye calibration in simulation / 模擬中的手眼校正
 
@@ -72,6 +73,7 @@ Gate run [`20261216T220613Z_seed2950764998`](results/N2/20261216T220613Z_seed295
   僅限模擬：沒有鏡頭畸變、內部參數完全已知、標定板完美平整；實體相機的誤差會更大（N5）。
 - Method: OpenCV finds the board in each image; the hand-eye solve is our own (Park–Martin, then non-linear refinement on reprojection error) ([`src/vrc/NOTES_N2.md`](src/vrc/NOTES_N2.md)).
   方法：OpenCV 只負責在影像中找出標定板；手眼求解為本專案自行實作（Park–Martin，再以重投影誤差做非線性精修）。
+- Write-up / 完整文章: [Medium](https://medium.com/@cjhuanglab/a-hand-eye-calibration-that-cant-say-i-don-t-know-7044297954c6) · [dev.to](https://dev.to/cjhuanglab/a-hand-eye-calibration-that-cant-say-i-dont-know-jfk) · [Hashnode](https://cjhuanglab.hashnode.dev/a-hand-eye-calibration-that-can-t-say-i-don-t-know)
 
 ### N3 — Pick and place in simulation / 模擬中的夾取放置
 
@@ -94,6 +96,7 @@ Gate run [`20261218T225136Z_seed2063777319`](results/N3/20261218T225136Z_seed206
   **已知弱點：**沿夾爪方向偏離中心的夾持，讀值和置中夾持相同，因此在關卡的「確定漏抓」試驗之外，「完成」仍可能是錯的。最差的一次放置偏差 8.86 毫米（關卡只看中位數）。
 - Simulation only: a perfect cuboid, a modelled grip, and a pose estimate that is the true pose plus noise. Camera detection comes in N4, the real arm in N5.
   僅限模擬：完美的長方體、模型化的夾持，姿態估計是真實姿態加雜訊；相機辨識在 N4，實體手臂在 N5。
+- Write-up / 完整文章: [Medium](https://medium.com/@cjhuanglab/a-pick-and-place-robot-that-knows-when-it-missed-fd7ec8445d62) · [dev.to](https://dev.to/cjhuanglab/a-pick-and-place-robot-that-knows-when-it-missed-1pco) · [Hashnode](https://cjhuanglab.hashnode.dev/a-pick-and-place-robot-that-knows-when-it-missed)
 
 ### N4a — The camera finds the box (simulation) / 相機找到盒子（模擬）
 
@@ -118,6 +121,7 @@ Gate run [`20261219T092445Z_seed2580812158`](results/N4a/20261219T092445Z_seed25
   **已知弱點：**漏找檢查的餘裕是零（44 個清楚可見的盒子漏了 1 個，參考定位器找到了它）。壓力測試（不計入關卡）中，一個接近正方形的盒子偏航差 11.0°，依規則算姿態錯誤，但 N3 仍放好了它。顏色接近桌面或在影像中碰到手臂的盒子可能漏找（壓力測試中顏色接近桌面的 10 個找到 5 個）；部分在畫面外的盒子一律拒答。
 - Simulation only: one flat-coloured cuboid on a clean table, simulated lighting. Defect detection on real images is N4b; the real camera and arm come in N5.
   僅限模擬：乾淨桌面上單一顏色均勻的長方體，光線為模擬。真實影像的瑕疵偵測在 N4b；真實相機與手臂在 N5。
+- Write-up / 完整文章: [Medium](https://medium.com/@cjhuanglab/the-camera-finds-the-box-and-says-so-when-there-isnt-one-eb48bd7322f0) · [dev.to](https://dev.to/cjhuanglab/the-camera-finds-the-box-and-says-so-when-there-isnt-one-8gf) · [Hashnode](https://cjhuanglab.hashnode.dev/the-camera-finds-the-box-and-says-so-when-there-isn-t-one)
 
 ### N4b — Defect detection on real images / 真實影像瑕疵偵測 — FAIL
 
